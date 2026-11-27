@@ -27,8 +27,9 @@ def env_bool(name, default=False):
 DEBUG = env_bool("DJANGO_DEBUG", False)
 TESTING = env_bool("ADDAKHANA_TESTING", False) or "pytest" in sys.modules
 
-# The build service may run `collectstatic` while building the image, before any secrets exist.
-BUILDING = len(sys.argv) > 1 and sys.argv[1] == "collectstatic"
+# The build service runs `manage.py help collectstatic` and then `manage.py collectstatic`
+# while building the image, before any secrets exist.
+BUILDING = "collectstatic" in sys.argv[1:3]
 
 _DEV_SECRET = "dev-only-insecure-secret-key-change-me"
 SECRET_KEY = env("DJANGO_SECRET_KEY", _DEV_SECRET)
