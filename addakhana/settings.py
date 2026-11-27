@@ -170,6 +170,7 @@ import mimetypes  # noqa: E402
 
 mimetypes.add_type("font/ttf", ".ttf")
 mimetypes.add_type("font/woff2", ".woff2")
+WHITENOISE_MIMETYPES = {".ttf": "font/ttf", ".woff2": "font/woff2"}
 
 # --- Security -----------------------------------------------------------
 SESSION_COOKIE_AGE = 14 * 24 * 3600
