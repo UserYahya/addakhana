@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }}{% endblock %}
+{% block content %}
+<div class="ak-stack ak-stack--lg">
+  <div class="ak-stack ak-stack--sm">
+    <p class="ak-crumbs"><a href="{% url 'communities:detail' event.community.slug %}">{{ event.community.name }}</a> · {{ event.kind }}</p>
+    <h1 class="ak-h1 ak-h1--rule">{{ event.title }}</h1>
+    {% if event.subtitle %}<p class="ak-p ak-muted">{{ event.subtitle }}</p>{% endif %}
+  </div>
+
+  {% if event.status == 'cancelled' %}<div class="cdx-message cdx-message--block cdx-message--error"><span class="cdx-message__icon"></span><div class="cdx-message__content">এই আয়োজনটা বাতিল হয়ে গেছে।</div></div>{% endif %}
+  {% if event.status == 'draft' or event.status == 'proposed' or event.status == 'rejected' %}
+  <div class="cdx-message cdx-message--block cdx-message--warning"><span class="cdx-message__icon"></span><div class="cdx-message__content">
+    {% if event.status == 'proposed' %}এটা একটা প্রস্তাব; সমন্বয়কের সিদ্ধান্তের অপেক্ষায়। {% if manager %}<a href="{% url 'events:review' event.slug %}">দেখে সিদ্ধান্ত দিন</a>{% endif %}
+    {% elif event.status == 'rejected' %}প্রস্তাবটা এবার অনুমোদন পায়নি।
+    {% else %}খসড়া: সদস্যরা এখনো এটা দেখতে পাচ্ছেন না।{% endif %}</div></div>
+  {% endif %}
+  {% if unnotified %}<div class="cdx-message cdx-message--block cdx-message--warning"><span class="cdx-message__icon"></span><div class="cdx-message__content">সময় বা জায়গার একটা পরিবর্তন এখনো অংশগ্রহণকারীদের জানানো হয়নি। <a href="{% url 'events:notify_change' event.slug unnotified.pk %}">জানান</a></div></div>{% endif %}
+  {% for cr in pending_requests %}<div class="cdx-message cdx-message--block cdx-message--warning"><span class="cdx-message__icon"></span><div class="cdx-message__content">হোস্টের পরিবর্তনের উত্তরের অপেক্ষায়। <a href="{% url 'events:change_request_decide' event.slug cr.pk %}">দেখুন</a></div></div>{% endfor %}
+
+  <div class="ak-layout">
+    <div class="ak-layout__main ak-stack ak-stack--lg">
+      {% if event.intro %}<p class="ak-p">{{ event.intro|linebreaksbr }}</p>{% endif %}
+
+      {% if event.agenda_items %}
+      <section class="ak-stack ak-stack--sm">
+        <h2 class="ak-h2">যা নিয়ে কথা হবে</h2>
+        <ol class="ak-list">{% for item in event.agenda_items %}<li>{{ item }}</li>{% endfor %}</ol>
+      </section>
+      {% endif %}
+
+      <section class="ak-stack ak-stack--sm">
+        <h2 class="ak-h2">কারা আসছেন</h2>
+        {% if attendees %}
+        <p class="ak-p ak-small ak-muted">{{ confirmed|bn }} জন নিবন্ধিত</p>
+        <div class="ak-row">{% for r in attendees %}<span class="ak-chip">{{ r.user.name }}</span>{% endfor %}</div>
+        {% else %}
+        <p class="ak-p">{% if confirmed %}{{ confirmed|bn }} জন নিবন্ধন করেছেন।{% else %}এখনো কেউ নিবন্ধন করেননি — প্রথম জন আপনিই হোন!{% endif %}{% if event.show_attendees and event.status == 'published' %} নিবন্ধন করলে দেখতে পাবেন আর কারা আসছেন।{% endif %}</p>
+        {% endif %}
+      </section>
+
+      {% if latest_note or can_notes %}
+      <section class="ak-stack ak-stack--sm">
+        <h2 class="ak-h2">{{ site.notes_heading }}</h2>
+        {% if latest_note %}<div class="ak-p" style="white-space:pre-line">{{ latest_note.body }}</div><p class="ak-p ak-xsmall ak-muted">সর্বশেষ সম্পাদনা: {{ latest_note.author.name }}, {{ latest_note.created_at|bn_date_short }}</p>{% endif %}
+        {% if can_notes %}<a class="ak-small" href="{% url 'events:notes' event.slug %}">নোট লিখুন বা ঠিক করুন</a>{% endif %}
+      </section>
+      {% endif %}
+
+      <section class="ak-stack ak-stack--sm">
+        <h2 class="ak-h2">উইকি পাতা</h2>
+        {% if wiki_url %}<p class="ak-p"><a href="{{ wiki_url }}">{{ event.wiki_title }} {% icon 'cdxIconLinkExternal' 14 %}</a></p>{% else %}<p class="ak-p ak-muted">এখনো তৈরি হয়নি।</p>{% endif %}
+        <p class="ak-p ak-small ak-muted">আয়োজন শেষ হওয়ার আগে উইকি পাতায় দিন, সময়, জায়গা বা কে কে আসছেন — কিছুই প্রকাশ করা হয় না।</p>
+      </section>
+
+      <section class="ak-card ak-card--quiet ak-row" style="flex-wrap:nowrap;align-items:flex-start">
+        <span class="ak-muted">{% icon 'cdxIconFlag' 20 %}</span>
+        <p class="ak-p ak-small">কিছু ঠিক লাগছে না? <a href="{% url 'core:report' %}?event={{ event.slug }}">গোপনে জানান</a>। বার্তাটা যাবে উইকিমিডিয়া বাংলাদেশের নিরাপত্তা দেখভালকারীর কাছে, আয়োজকের কাছে নয়।</p>
+      </section>
+    </div>
+
+    <aside class="ak-layout__side ak-stack">
+      <section class="ak-infobox" aria-labelledby="facts">
+        <h2 class="ak-infobox__title" id="facts">আয়োজনের তথ্য</h2>
+        <dl>
+          <dt>কবে</dt><dd>{{ event.start_at|bn_date }}<br><span class="ak-xsmall ak-muted">{{ event.start_at|bangabda }}</span></dd>
+          <dt>কখন</dt><dd>{% time_range event.start_at event.end_at %}</dd>
+          {% if event.is_offline %}
+          <dt>কোথায়</dt><dd>{% if show_venue %}{{ event.venue_name }}{% if event.area %}, {{ event.area }}{% endif %}{% if event.address and reg.status == 'confirmed' or event.address and checkin %}<br><span class="ak-xsmall">{{ event.address|linebreaksbr }}</span>{% endif %}
+            {% else %}<span class="ak-lockline">{% icon 'cdxIconLock' 16 %} নিবন্ধন করলে দেখতে পাবেন</span><br><span class="ak-xsmall ak-muted">নিরাপত্তার জন্য ঠিকানাটা শুধু নিবন্ধিতরাই দেখেন</span>{% endif %}</dd>
+          {% endif %}
+          {% if event.mode != 'অফলাইন' %}<dt>অনলাইন</dt><dd>{% if show_venue %}{{ event.online_details|urlize|linebreaksbr|default:"শিগগির জানানো হবে" }}{% else %}<span class="ak-lockline">{% icon 'cdxIconLock' 16 %} নিবন্ধনের পর</span>{% endif %}</dd>{% endif %}
+          <dt>জেলা</dt><dd>{{ event.district|default:"—" }}</dd>
+          <dt>আয়োজক</dt><dd>{% for c in event.organiser_communities %}{{ c.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</dd>
+          {% if event.contacts.exists %}<dt>যোগাযোগ</dt><dd>{% for u in event.contacts.all %}{{ u.name }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</dd>{% endif %}
+          {% if event.host %}<dt>হোস্ট</dt><dd>{{ event.host.name }}</dd>{% endif %}
+          <dt>আসন</dt><dd>{% if event.capacity %}{{ event.capacity|bn }}টি · {% endif %}{{ confirmed|bn }} জন নিবন্ধিত</dd>
+        </dl>
+      </section>
+
+      <section class="ak-stack ak-stack--sm">
+        {% if reg and reg.is_active %}
+          <span class="ak-chip {% if reg.status == 'confirmed' %}ak-chip--ok{% else %}ak-chip--warn{% endif %}" style="align-self:flex-start">{{ reg.get_status_display }}</span>
+          {% if reg.status == 'confirmed' %}<a class="cdx-button cdx-button--fake-button cdx-button--fake-button--enabled cdx-button--action-progressive cdx-button--weight-primary ak-full" href="{% url 'events:ticket' event.slug %}">নিমন্ত্রণপত্র দেখুন</a>{% endif %}
+          {% if event.registration_open %}<form method="post" action="{% url 'events:unregister' event.slug %}">{% csrf_token %}<button class="cdx-button cdx-button--weight-quiet cdx-button--action-destructive ak-full" type="submit">নিবন্ধন বাতিল করুন</button></form>{% endif %}
+        {% elif event.registration_open %}
+          <form method="post" action="{% url 'events:register' event.slug %}">{% csrf_token %}<input type="hidden" name="publish_name" value="on"><input type="hidden" name="quick" value="1">
+            <button class="cdx-button cdx-button--action-progressive cdx-button--weight-primary cdx-button--size-large ak-full" type="submit">আসছি</button></form>
+          {% if not reg %}<form method="post" action="{% url 'events:decline' event.slug %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button class="cdx-button cdx-button--weight-quiet ak-full" type="submit">এবার পারছি না</button></form>{% endif %}
+          {% if event.registration_closes_at %}<p class="ak-p ak-xsmall ak-muted" style="text-align:center">নিবন্ধন বন্ধ হবে {{ event.registration_closes_at|bn_date_short }}, {{ event.registration_closes_at|bn_time }}</p>{% endif %}
+        {% endif %}
+        {% if can_claim %}<form method="post" action="{% url 'events:claim' event.slug %}">{% csrf_token %}<button class="cdx-button ak-full" type="submit">আমি এসেছিলাম</button></form>{% endif %}
+        {% if reg.claimed_attendance %}<p class="ak-p ak-xsmall ak-muted">আপনি যে এসেছিলেন, সেটা সমন্বয়ক নিশ্চিত করবেন।</p>{% endif %}
+      </section>
+
+      {% if manager or host or checkin %}
+      <section class="ak-card ak-stack ak-stack--sm">
+        <h2 class="ak-h3">{% if manager %}সমন্বয়কের জন্য{% else %}হোস্টের জন্য{% endif %}</h2>
+        <div class="ak-stack ak-stack--sm ak-small">
+          {% if manager or host %}<a href="{% url 'events:edit' event.slug %}">{% icon 'cdxIconEdit' 16 %} সম্পাদনা</a>{% endif %}
+          {% if manager and event.status == 'draft' %}<a href="{% url 'events:publish' event.slug %}">প্রকাশ করুন</a>{% endif %}
+          {% if manager and event.status == 'proposed' %}<a href="{% url 'events:review' event.slug %}">প্রস্তাব দেখুন</a>{% endif %}
+          {% if checkin and event.status != 'draft' and event.status != 'proposed' %}
+          <a href="{% url 'events:registrations' event.slug %}">{% icon 'cdxIconUserGroup' 16 %} নিবন্ধন তালিকা</a>
+          <a href="{% url 'events:checkin' event.slug %}">{% icon 'cdxIconQrCode' 16 %} চেক-ইন</a>
+          <a href="{% url 'events:message' event.slug %}">{% icon 'cdxIconMessage' 16 %} বার্তা পাঠান</a>
+          {% endif %}
+          {% if event.status != 'draft' and event.status != 'proposed' and event.status != 'rejected' %}<a href="{% url 'wikisync:review' event.slug %}">{% icon 'cdxIconWikitext' 16 %} উইকি পাতা {% if event.wiki_created %}হালনাগাদ{% else %}তৈরি{% endif %}</a>{% endif %}
+          {% if host and not manager and event.status == 'published' %}<a href="{% url 'events:change_request' event.slug %}">তারিখ বা জায়গা বদলাতে বলুন</a>{% endif %}
+          {% if manager and event.status == 'published' %}<a href="{% url 'events:cancel' event.slug %}" style="color:var(--color-destructive)">আয়োজন বাতিল করুন</a>{% endif %}
+        </div>
+      </section>
+      {% endif %}
+      {% if event.status == 'draft' and event.proposed_by == user and not manager %}
+      <form method="post" action="{% url 'events:submit' event.slug %}" class="ak-card ak-stack ak-stack--sm">{% csrf_token %}
+        <p class="ak-p ak-small">তৈরি হলে সমন্বয়কদের কাছে জমা দিন।</p>
+        <div class="ak-row"><a class="cdx-button cdx-button--fake-button cdx-button--fake-button--enabled" href="{% url 'events:edit' event.slug %}">সম্পাদনা</a>
+        <button class="cdx-button cdx-button--action-progressive cdx-button--weight-primary" type="submit">প্রস্তাব জমা দিন</button></div>
+      </form>
+      {% endif %}
+      {% if reg.status == 'confirmed' or checkin %}<a class="ak-small" href="{% url 'events:ics' event.slug %}">{% icon 'cdxIconCalendar' 16 %} ক্যালেন্ডারে রাখুন (.ics)</a>{% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

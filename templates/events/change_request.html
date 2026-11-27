@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}পরিবর্তনের অনুরোধ{% endblock %}
+{% block main_class %}ak-main--narrow{% endblock %}
+{% block content %}
+<div class="ak-stack">
+  <p class="ak-crumbs"><a href="{{ event.get_absolute_url }}">{{ event.title }}</a> › পরিবর্তনের অনুরোধ</p>
+  <h1 class="ak-h1 ak-h1--rule">সমন্বয়কের কাছে পরিবর্তন চান</h1>
+  <p class="ak-p ak-small ak-muted">যেটুকু বদলাতে চান শুধু সেটুকু লিখুন। অনুমোদন পেলে নিবন্ধিতদের জানানো হবে।</p>
+  <form method="post" class="ak-form ak-card">{% csrf_token %}
+    {% include "includes/form_errors.html" %}
+    <div class="ak-form-grid">{% include "includes/field.html" with field=form.date %}{% include "includes/field.html" with field=form.start_time %}{% include "includes/field.html" with field=form.end_time %}</div>
+    {% include "includes/field.html" with field=form.venue_name %}
+    {% include "includes/field.html" with field=form.area %}
+    {% include "includes/field.html" with field=form.address %}
+    {% include "includes/field.html" with field=form.capacity %}
+    {% include "includes/field.html" with field=form.cancel %}
+    {% include "includes/field.html" with field=form.comment %}
+    <div><button class="cdx-button cdx-button--action-progressive cdx-button--weight-primary" type="submit">অনুরোধ পাঠান</button></div>
+  </form>
+</div>
+{% endblock %}

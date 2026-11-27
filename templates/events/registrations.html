@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}নিবন্ধন তালিকা · {{ event.title }}{% endblock %}
+{% block content %}
+<div class="ak-stack">
+  <p class="ak-crumbs"><a href="{{ event.get_absolute_url }}">{{ event.title }}</a> › নিবন্ধন</p>
+  <div class="ak-row ak-row--between">
+    <h1 class="ak-h1">নিবন্ধন তালিকা</h1>
+    <div class="ak-row">
+      <a class="cdx-button cdx-button--fake-button cdx-button--fake-button--enabled" href="{% url 'events:checkin' event.slug %}">{% icon 'cdxIconQrCode' 16 %} চেক-ইন</a>
+      {% if manager %}<a class="cdx-button cdx-button--fake-button cdx-button--fake-button--enabled" href="{% url 'events:registrations_csv' event.slug %}">{% icon 'cdxIconDownload' 16 %} CSV</a>{% endif %}
+    </div>
+  </div>
+  <div class="ak-grid ak-grid--3">
+    <div class="ak-card ak-stat"><span class="ak-stat__num">{{ counts.confirmed|default:0|bn }}</span><span class="ak-xsmall ak-muted">নিবন্ধিত</span></div>
+    <div class="ak-card ak-stat"><span class="ak-stat__num">{{ counts.waitlisted|default:0|bn }}</span><span class="ak-xsmall ak-muted">অপেক্ষায়</span></div>
+    <div class="ak-card ak-stat"><span class="ak-stat__num">{{ counts.pending|default:0|bn }}</span><span class="ak-xsmall ak-muted">অনুমোদনের অপেক্ষায়</span></div>
+    <div class="ak-card ak-stat"><span class="ak-stat__num">{{ counts.cancelled|default:0|bn }}</span><span class="ak-xsmall ak-muted">বাতিল</span></div>
+  </div>
+  {% if summary %}
+  <section class="ak-card ak-stack ak-stack--sm">
+    <h2 class="ak-h3">উত্তরের সারসংক্ষেপ</h2>
+    {% for s in summary %}<p class="ak-p ak-small"><strong>{{ s.question.label }}:</strong> {% for value, n in s.counts %}{{ value }} {{ n|bn }}{% if not forloop.last %} · {% endif %}{% empty %}এখনো উত্তর নেই{% endfor %}</p>{% endfor %}
+  </section>
+  {% endif %}
+  {% if claims and manager %}
+  <section class="ak-card ak-stack ak-stack--sm">
+    <h2 class="ak-h3">যাঁরা বলছেন তাঁরা এসেছিলেন</h2>
+    {% for r in claims %}<div class="ak-row ak-row--between"><span>{{ r.user.name }} <span class="ak-person__user">User:{{ r.user.username }}</span></span>
+      <span class="ak-row"><form method="post" action="{% url 'events:confirm_claim' event.slug r.pk %}" class="ak-inline-form">{% csrf_token %}<button class="cdx-button cdx-button--action-progressive" name="decision" value="approve" type="submit">উপস্থিত ছিলেন</button></form>
+      <form method="post" action="{% url 'events:confirm_claim' event.slug r.pk %}" class="ak-inline-form">{% csrf_token %}<button class="cdx-button cdx-button--weight-quiet" name="decision" value="decline" type="submit">না</button></form></span></div>{% endfor %}
+  </section>
+  {% endif %}
+  <div class="ak-card ak-card--flush ak-table-wrap">
+    <table class="ak-table">
+      <thead><tr><th>অংশগ্রহণকারী</th><th>অবস্থা</th>{% if manager %}<th>ফোন</th>{% endif %}{% for q in questions %}<th>{{ q.label }}{% if q.sensitive %} {% icon 'cdxIconLock' 12 %}{% endif %}</th>{% endfor %}<th>ছবি</th><th>উইকিতে নাম</th></tr></thead>
+      <tbody>
+      {% for r in regs %}
+        <tr>
+          <td><div class="ak-person"><span class="ak-avatar">{{ r.user.initials }}</span><span class="ak-stack" style="gap:0"><span class="ak-person__name">{{ r.user.name }}</span><span class="ak-person__user">User:{{ r.user.username }}</span></span></div></td>
+          <td><span class="ak-chip {% if r.status == 'confirmed' %}ak-chip--ok{% elif r.status == 'pending' or r.status == 'waitlisted' %}ak-chip--warn{% endif %}">{{ r.get_status_display }}</span>{% if r.attended %} <span class="ak-chip ak-chip--ok">উপস্থিত</span>{% endif %}
+            {% if r.status == 'pending' and manager %}<div class="ak-row" style="margin-top:6px">
+              <form method="post" action="{% url 'events:decide_registration' event.slug r.pk %}" class="ak-inline-form">{% csrf_token %}<button class="cdx-button cdx-button--action-progressive" name="decision" value="approve" type="submit">অনুমোদন</button></form>
+              <form method="post" action="{% url 'events:decide_registration' event.slug r.pk %}" class="ak-inline-form">{% csrf_token %}<button class="cdx-button cdx-button--weight-quiet" name="decision" value="reject" type="submit">না</button></form></div>{% endif %}</td>
+          {% if manager %}<td>{% if r.masked_phone %}<span class="ak-mono ak-small" data-phone="{% url 'events:reveal_phone' event.slug r.pk %}">{{ r.masked_phone }}</span> <button class="cdx-button cdx-button--weight-quiet cdx-button--size-small js-reveal" type="button" data-url="{% url 'events:reveal_phone' event.slug r.pk %}">দেখুন</button>{% else %}—{% endif %}</td>{% endif %}
+          {% for a in r.answer_list %}<td class="ak-small">{{ a|default:"—" }}</td>{% endfor %}
+          <td class="ak-small">{% if r.photo_consent == 'no' %}<span class="ak-chip ak-chip--never">ছবি নয়</span>{% elif r.photo_consent == 'ask' %}<span class="ak-chip ak-chip--warn">জিজ্ঞেস</span>{% elif r.photo_consent == 'yes' %}হ্যাঁ{% else %}—{% endif %}</td>
+          <td class="ak-small">{% if r.publish_name %}হ্যাঁ{% else %}না{% endif %}</td>
+        </tr>
+      {% empty %}<tr><td colspan="8" class="ak-empty">এখনো কেউ নিবন্ধন করেননি।</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if manager %}<p class="ak-p ak-xsmall ak-muted">ফোন নম্বর দেখলে তা অডিট লগে লেখা থাকে। SMS আড্ডাখানা থেকেই পাঠানো যায়; নম্বর নামানোর দরকার নেই।</p>{% endif %}
+</div>
+{% endblock %}
+

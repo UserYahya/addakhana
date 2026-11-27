@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}পরিবর্তন জানান{% endblock %}
+{% block main_class %}ak-main--narrow{% endblock %}
+{% block content %}
+<div class="ak-stack">
+  <p class="ak-crumbs"><a href="{{ event.get_absolute_url }}">{{ event.title }}</a> › পরিবর্তন জানান</p>
+  <h1 class="ak-h1 ak-h1--rule">{{ registrants|bn }} জন নিবন্ধিত অংশগ্রহণকারীকে জানাবেন?</h1>
+  <p class="ak-p ak-small ak-muted">আপনি তারিখ, সময় বা জায়গা বদলেছেন। বার্তাটা একবার দেখে নিন, দরকার হলে বদলান।</p>
+  <form method="post" class="ak-form ak-card">{% csrf_token %}
+    {% include "includes/field.html" with field=form.message %}
+    <div class="ak-row">{% include "includes/field.html" with field=form.email %}{% if form.sms %}{% include "includes/field.html" with field=form.sms %}{% endif %}</div>
+    {% include "includes/field.html" with field=form.reconfirm %}
+    <div class="ak-row"><button class="cdx-button cdx-button--action-progressive cdx-button--weight-primary" type="submit">জানান</button>
+    <button class="cdx-button cdx-button--weight-quiet" type="submit" name="skip" value="1" formnovalidate>এখন কাউকে জানাব না</button></div>
+  </form>
+</div>
+{% endblock %}

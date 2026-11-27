@@ -1,0 +1,49 @@
+{% load static %}<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{{ site.tool_name }} · উইকিমিডিয়া বাংলাদেশ</title>
+<script src="{% static 'js/theme.js' %}"></script>
+<link rel="preload" href="{% static 'fonts/kalpurush/Kalpurush.ttf' %}" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="{% static 'vendor/codex/theme-wikimedia-ui.css' %}">
+<link rel="stylesheet" href="{% static 'css/codex-dark.css' %}">
+<link rel="stylesheet" href="{% static 'vendor/codex/codex.style.css' %}">
+<link rel="stylesheet" href="{% static 'css/addakhana.css' %}">
+<script src="{% static 'js/addakhana.js' %}" defer></script>
+</head>
+<body>
+<div class="ak-landing">
+  <div class="ak-landing__toggle"><button type="button" class="cdx-button cdx-button--weight-quiet ak-theme-toggle" data-theme-toggle aria-label="গাঢ় রঙে দেখুন" title="গাঢ় রঙে দেখুন" aria-pressed="false">
+        <span class="ak-theme-toggle__moon">{% icon 'cdxIconMoon' 20 %}</span><span class="ak-theme-toggle__sun">{% icon 'cdxIconBright' 20 %}</span>
+      </button></div>
+  <main class="ak-landing__main" id="main">
+    <p class="ak-p ak-small ak-muted">উইকিমিডিয়া বাংলাদেশ · আঞ্চলিক সম্প্রদায়</p>
+    <div class="ak-stack ak-stack--sm">
+      <h1 class="ak-landing__title">{{ site.tool_name }}</h1>
+      <div class="ak-kantha" style="width:168px" aria-hidden="true"></div>
+    </div>
+    <p class="ak-landing__lead">সম্প্রদায়ের আড্ডা, কর্মশালা আর ফটোওয়াক। শুধু আমন্ত্রিত সদস্যদের জন্য।</p>
+    {% if messages %}{% for message in messages %}
+    <div class="cdx-message cdx-message--block{% if message.tags == 'error' %} cdx-message--error{% endif %}"><span class="cdx-message__icon"></span><div class="cdx-message__content">{{ message }}</div></div>
+    {% endfor %}{% endif %}
+    <section class="ak-card" style="border-color:var(--ak-paper-border);display:flex;gap:12px">
+      <span style="color:var(--ak-blue)">{% icon 'cdxIconLock' 22 %}</span>
+      <div class="ak-stack ak-stack--sm" style="gap:4px">
+        <h2 class="ak-h3">কোথায়, কখন — থাকে গোপন</h2>
+        <p class="ak-p ak-small ak-muted">আড্ডা কোথায়, কখন — তা দেখতে পান শুধু সম্প্রদায়ের সদস্যরা। সদস্যদের যোগ করেন সমন্বয়কেরা।</p>
+      </div>
+    </section>
+    <div class="ak-stack ak-stack--sm">
+      <a class="cdx-button cdx-button--fake-button cdx-button--fake-button--enabled cdx-button--action-progressive cdx-button--weight-primary cdx-button--size-large ak-full" href="{% url 'accounts:oauth_start' %}{% if next %}?next={{ next|urlencode }}{% endif %}">
+        {% icon 'cdxIconLogIn' 20 %} উইকিমিডিয়া অ্যাকাউন্ট দিয়ে লগইন করুন
+      </a>
+      <p class="ak-p ak-xsmall ak-muted">লগইন করলে আমরা শুধু আপনার ব্যবহারকারী নাম আর উইকির নিশ্চিত ইমেইল ঠিকানাটা দেখি। আপনার হয়ে উইকিতে কিছুই সম্পাদনা করা হয় না।</p>
+      {% if dev_login %}<p class="ak-p ak-xsmall"><a href="{% url 'accounts:dev_login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">ডেভেলপমেন্ট লগইন (শুধু লোকাল)</a></p>{% endif %}
+    </div>
+  </main>
+  <footer class="ak-footer"><div class="ak-footer__inner" style="max-width:560px">উইকিমিডিয়া বাংলাদেশ পরিচালিত · <a href="{% url 'core:privacy' %}">গোপনীয়তা নীতি</a> · <a href="{% url 'core:conduct' %}">আচরণবিধি</a></div></footer>
+</div>
+</body>
+</html>

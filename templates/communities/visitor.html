@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ community.name }}{% endblock %}
+{% block main_class %}ak-main--narrow{% endblock %}
+{% block content %}
+<div class="ak-stack">
+  <h1 class="ak-h1 ak-h1--rule">{{ community.name }}</h1>
+  <p class="ak-p">এই সম্প্রদায়ের আয়োজন শুধু সদস্যরাই দেখেন। যোগ দিতে চাইলে সমন্বয়কদের একটা অনুরোধ পাঠান।</p>
+  {% if coordinators %}<p class="ak-p ak-small ak-muted">সমন্বয়ক: {% for u in coordinators %}<a href="https://bd.wikimedia.org/wiki/User_talk:{{ u.username|urlencode }}">{{ u.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+  {% if pending %}
+  <div class="cdx-message cdx-message--block"><span class="cdx-message__icon"></span><div class="cdx-message__content">আপনার অনুরোধ সমন্বয়কদের কাছে পাঠানো হয়েছে; উত্তরের অপেক্ষায়।</div></div>
+  {% else %}
+  <form method="post" action="{% url 'communities:join' community.slug %}" class="ak-form ak-card">{% csrf_token %}
+    {% include "includes/field.html" with field=form.message %}
+    <div><button class="cdx-button cdx-button--action-progressive cdx-button--weight-primary" type="submit">যোগ দেওয়ার অনুরোধ পাঠান</button></div>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

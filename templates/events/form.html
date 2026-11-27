@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}{% if creating %}{% if proposal %}আয়োজনের প্রস্তাব{% else %}নতুন আয়োজন{% endif %}{% else %}{{ event.title }}: সম্পাদনা{% endif %}{% endblock %}
+{% block content %}
+<div class="ak-stack">
+  <p class="ak-crumbs">{% if proposal %}<a href="{% url 'core:home' %}">হোম</a>{% else %}<a href="{% url 'events:manage' %}">আয়োজন</a>{% endif %} › {% if creating %}{% if proposal %}প্রস্তাব{% else %}নতুন আয়োজন{% endif %}{% else %}<a href="{{ event.get_absolute_url }}">{{ event.title }}</a> › সম্পাদনা{% endif %}</p>
+  <div class="ak-row">
+    <h1 class="ak-h1">{% if creating %}{% if proposal %}আয়োজনের প্রস্তাব দিন{% else %}নতুন আয়োজন{% endif %}{% else %}সম্পাদনা{% endif %}</h1>
+    {% if event %}<span class="ak-chip">{{ event.get_status_display }}</span>{% endif %}
+  </div>
+  {% if proposal %}<p class="ak-p ak-small ak-muted">সব তথ্য দিয়ে জমা দিন। সমন্বয়কেরা রাজি হলে আয়োজনটা প্রকাশ হবে, আর আপনি হবেন এর হোস্ট।</p>{% endif %}
+  {% if event and event.reviews.exists %}{% with review=event.reviews.first %}{% if review.decision == 'changes' or review.decision == 'reject' %}
+  <div class="cdx-message cdx-message--block cdx-message--warning"><span class="cdx-message__icon"></span><div class="cdx-message__content"><strong>{{ review.get_decision_display }}।</strong> {{ review.comment }}</div></div>
+  {% endif %}{% endwith %}{% endif %}
+
+  <form method="post" class="ak-layout" novalidate>{% csrf_token %}
+    <nav class="ak-layout__side" aria-label="ধাপ" style="flex:1 1 200px;max-width:240px">
+      <ol class="ak-steps">
+        <li><a href="#s-basic"><span class="ak-steps__num">১</span> মৌলিক তথ্য</a></li>
+        <li><a href="#s-when"><span class="ak-steps__num">২</span> সময় ও স্থান</a></li>
+        <li><a href="#s-contact"><span class="ak-steps__num">৩</span> যোগাযোগ</a></li>
+        <li><a href="#s-reg"><span class="ak-steps__num">৪</span> নিবন্ধন ও প্রশ্ন</a></li>
+        <li><a href="#s-wiki"><span class="ak-steps__num">৫</span> উইকি পাতা</a></li>
+      </ol>
+      <p class="ak-p ak-xsmall ak-muted" style="margin-top:12px">যেকোনো সময় খসড়া সেভ করে পরে আবার শেষ করতে পারবেন।</p>
+    </nav>
+
+    <div class="ak-layout__main ak-stack ak-stack--lg">
+      {% include "includes/form_errors.html" %}
+      <section id="s-basic" class="ak-card ak-form ak-formsection">
+        <h2 class="ak-section-title">মৌলিক তথ্য</h2>
+        {% include "includes/field.html" with field=form.community %}
+        <div class="ak-form-grid">
+          {% include "includes/field.html" with field=form.kind param="ধরন" chip="public" %}
+        </div>
+        {% include "includes/field.html" with field=form.mode inline=True param="কার্যক্রমের স্থান" %}
+        {% include "includes/field.html" with field=form.title param="শিরোনাম" chip="public" %}
+        {% include "includes/field.html" with field=form.subtitle param="উপশিরোনাম" %}
+        {% include "includes/field.html" with field=form.co_organisers param="আয়োজক ২, ৩" %}
+        {% include "includes/field.html" with field=form.partner param="সহযোগী" %}
+        {% include "includes/field.html" with field=form.intro %}
+        {% include "includes/field.html" with field=form.agenda param="কার্যবিবরণী" chip="public" %}
+      </section>
+
+      <section id="s-when" class="ak-card ak-form ak-formsection">
+        <h2 class="ak-section-title">সময় ও স্থান</h2>
+        <p class="ak-p ak-small ak-muted">তালা-চিহ্ন দেওয়া তথ্য আয়োজন শেষ হওয়ার আগে উইকি পাতায় যাবে না। মাস আর বছর এখনই যায়, কারণ শিরোনামেই সেটা থাকে।</p>
+        <div class="ak-form-grid">
+          {% include "includes/field.html" with field=form.date param="দিন · মাস · বছর" chip="lock" %}
+          {% include "includes/field.html" with field=form.start_time param="শুরুর ঘণ্টা" chip="lock" %}
+          {% include "includes/field.html" with field=form.end_time param="সমাপ্তির ঘণ্টা" %}
+        </div>
+        {% if form.saved_venue.field.queryset.exists %}{% include "includes/field.html" with field=form.saved_venue %}{% endif %}
+        {% include "includes/field.html" with field=form.venue_name param="ভেন্যু" chip="lock" %}
+        <div class="ak-form-grid">
+          {% include "includes/field.html" with field=form.area param="অবস্থান" chip="lock" %}
+          {% include "includes/field.html" with field=form.district param="জেলা" chip="public" %}
+          {% include "includes/field.html" with field=form.division param="বিভাগ" chip="public" %}
+        </div>
+        {% include "includes/field.html" with field=form.address chip="never" %}
+        {% include "includes/field.html" with field=form.save_venue %}
+        {% include "includes/field.html" with field=form.online_details chip="never" %}
+        {% include "includes/field.html" with field=form.venue_registrants_only %}
+      </section>
+
+      <section id="s-contact" class="ak-card ak-form ak-formsection">
+        <h2 class="ak-section-title">যোগাযোগ</h2>
+        {% include "includes/field.html" with field=form.contacts param="যোগাযোগের ব্যক্তি ১–৩" chip="public" %}
+        <p class="ak-p ak-xsmall ak-muted">উইকিতে শুধু ব্যবহারকারী নাম যায়; ফোন নম্বর কখনোই না।</p>
+        <div class="ak-form-grid">
+          {% include "includes/field.html" with field=form.hashtag param="টুইটার হ্যাশট্যাগ" %}
+          {% include "includes/field.html" with field=form.facebook_event_id param="ফেসবুক ইভেন্ট পাতার আইডি" %}
+        </div>
+      </section>
+
+      <section id="s-reg" class="ak-card ak-form ak-formsection">
+        <h2 class="ak-section-title">নিবন্ধন ও প্রশ্ন</h2>
+        <div class="ak-form-grid">
+          {% include "includes/field.html" with field=form.capacity %}
+          {% include "includes/field.html" with field=form.registration_closes %}
+        </div>
+        {% include "includes/field.html" with field=form.waitlist %}
+        {% if form.approval_required %}{% include "includes/field.html" with field=form.approval_required %}{% endif %}
+        {% include "includes/field.html" with field=form.show_attendees %}
+        {% if form.extra_invitees_text %}{% include "includes/field.html" with field=form.extra_invitees_text %}{% endif %}
+        {% if formset %}
+        <h3 class="ak-h3" style="margin-top:8px">নিবন্ধনের প্রশ্ন</h3>
+        {% if form.presets %}{% include "includes/field.html" with field=form.presets %}{% endif %}
+        {{ formset.management_form }}
+        {% for qf in formset %}
+        <fieldset class="ak-question ak-form">
+          <legend class="ak-h3" style="font-size:.9375rem">{% if qf.instance.pk %}প্রশ্ন {{ forloop.counter|bn }}{% else %}নতুন প্রশ্ন{% endif %}</legend>
+          {% for hidden in qf.hidden_fields %}{{ hidden }}{% endfor %}
+          {% include "includes/field.html" with field=qf.label %}
+          <div class="ak-form-grid">{% include "includes/field.html" with field=qf.kind %}{% include "includes/field.html" with field=qf.order %}</div>
+          {% include "includes/field.html" with field=qf.options_text %}
+          {% include "includes/field.html" with field=qf.help_text %}
+          {% include "includes/field.html" with field=qf.required %}
+          {% include "includes/field.html" with field=qf.sensitive %}
+          {% if qf.instance.pk %}{% include "includes/field.html" with field=qf.DELETE %}{% endif %}
+        </fieldset>
+        {% endfor %}
+        <p class="ak-p ak-xsmall ak-muted">আরও প্রশ্ন লাগলে সেভ করুন; প্রতিবার একটা নতুন খালি প্রশ্ন আসবে।</p>
+        {% endif %}
+      </section>
+
+      <section id="s-wiki" class="ak-card ak-form ak-formsection">
+        <h2 class="ak-section-title">উইকি পাতা</h2>
+        <p class="ak-p ak-small">প্রকাশ করার পর উইকি পাতার লেখা আর প্রিভিউ দেখাবে। দেখে-শুনে নিজের অ্যাকাউন্ট থেকে প্রকাশ করবেন; নিজে থেকে কিছুই উইকিতে যায় না।</p>
+        {% include "includes/field.html" with field=form.commons_category param="কমন্স বিষয়শ্রেণী" %}
+      </section>
+
+      <div class="ak-card ak-actions" style="position:sticky;bottom:0">
+        <span class="ak-xsmall ak-muted">{% if event %}শেষ সেভ: {{ event.updated_at|bn_time }}{% endif %}</span>
+        <div>
+          {% if not event or event.status == 'draft' or event.status == 'proposed' or event.status == 'rejected' %}
+          <button class="cdx-button" type="submit" name="action" value="draft">খসড়া সেভ করুন</button>
+          {% if proposal %}<button class="cdx-button cdx-button--action-progressive cdx-button--weight-primary" type="submit" name="action" value="submit">প্রস্তাব জমা দিন</button>
+          {% else %}<button class="cdx-button cdx-button--action-progressive cdx-button--weight-primary" type="submit" name="action" value="publish">সেভ করে প্রকাশের দিকে যান</button>{% endif %}
+          {% else %}
+          <button class="cdx-button cdx-button--action-progressive cdx-button--weight-primary" type="submit" name="action" value="save">পরিবর্তন সেভ করুন</button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}ব্যবহারকারী{% endblock %}
+{% block content %}
+<div class="ak-stack">
+  <h1 class="ak-h1">সুপার অ্যাডমিন</h1>
+  {% include "manage/_nav.html" %}
+  <form method="get" class="ak-row"><div class="cdx-text-input" style="max-width:320px"><input class="cdx-text-input__input" name="q" value="{{ q }}" placeholder="ব্যবহারকারী খুঁজুন" aria-label="ব্যবহারকারী খুঁজুন"></div><button class="cdx-button" type="submit">খুঁজুন</button></form>
+  <div class="ak-card ak-card--flush ak-table-wrap">
+    <table class="ak-table">
+      <thead><tr><th>ব্যবহারকারী</th><th>সম্পাদনা</th><th>শেষ লগইন</th><th>অবস্থা</th><th></th></tr></thead>
+      <tbody>{% for u in page %}<tr>
+        <td><span class="ak-person__name">{{ u.name }}</span><br><span class="ak-person__user">User:{{ u.username }}</span></td>
+        <td class="ak-small">{{ u.global_editcount|default:"—"|bn_num }}</td>
+        <td class="ak-xsmall">{{ u.last_login|date:"Y-m-d"|default:"কখনো না" }}</td>
+        <td>{% if u.is_superuser %}<span class="ak-chip ak-chip--lock">সুপার অ্যাডমিন</span> {% endif %}{% if u.pk in banned %}<span class="ak-chip ak-chip--never">নিষিদ্ধ</span> {% endif %}{% if u.locked %}<span class="ak-chip ak-chip--never">locked</span>{% endif %}{% if not u.is_active %}<span class="ak-chip">নিষ্ক্রিয়</span>{% endif %}</td>
+        <td>{% if u != user %}<form method="post" action="{% url 'manage:toggle_superadmin' u.pk %}" class="ak-inline-form">{% csrf_token %}<button class="cdx-button cdx-button--size-small cdx-button--weight-quiet" type="submit">{% if u.is_superuser %}সুপার অ্যাডমিন থেকে সরান{% else %}সুপার অ্যাডমিন করুন{% endif %}</button></form>{% endif %}</td>
+      </tr>{% empty %}<tr><td colspan="5" class="ak-empty">কেউ নেই।</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  {% include "manage/_pager.html" %}
+  <section class="ak-card ak-form">
+    <h2 class="ak-h3">নিষিদ্ধ করুন</h2>
+    <form method="post" action="{% url 'manage:ban' %}" class="ak-form">{% csrf_token %}
+      <div class="ak-form-grid">
+        <div class="cdx-field"><div class="cdx-label"><label class="cdx-label__label" for="ban-user"><span class="cdx-label__label__text">ব্যবহারকারী নাম</span></label></div><div class="cdx-text-input"><input class="cdx-text-input__input" id="ban-user" name="username" required></div></div>
+        <div class="cdx-field"><div class="cdx-label"><label class="cdx-label__label" for="ban-reason"><span class="cdx-label__label__text">কারণ (গোপন)</span></label></div><div class="cdx-text-input"><input class="cdx-text-input__input" id="ban-reason" name="reason" required></div></div>
+      </div>
+      <div><button class="cdx-button cdx-button--action-destructive" type="submit">নিষিদ্ধ করুন</button></div>
+    </form>
+    {% if bans %}<ul class="ak-rows">{% for b in bans %}<li><span class="ak-small">{{ b.user.username }} · {% if b.community %}{{ b.community.short_name }}{% else %}সর্বত্র{% endif %} · {{ b.reason }}</span><form method="post" action="{% url 'manage:unban' b.pk %}" class="ak-inline-form">{% csrf_token %}<button class="cdx-button cdx-button--size-small" type="submit">তুলে নিন</button></form></li>{% endfor %}</ul>{% endif %}
+  </section>
+</div>
+{% endblock %}

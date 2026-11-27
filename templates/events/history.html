@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}আমার অংশগ্রহণ{% endblock %}
+{% block main_class %}ak-main--narrow{% endblock %}
+{% block content %}
+<div class="ak-stack">
+  <h1 class="ak-h1 ak-h1--rule">আমার অংশগ্রহণ</h1>
+  <ul class="ak-rows ak-card ak-card--flush">
+  {% for r in regs %}
+    <li><span class="ak-stack" style="gap:0"><a href="{{ r.event.get_absolute_url }}" style="color:inherit;font-weight:500">{{ r.event.title }}</a><span class="ak-xsmall ak-muted">{{ r.event.start_at|bn_date_plain }} · {{ r.event.community.short_name }}</span></span>
+    {% if r.event.wiki_created %}<a class="ak-small" href="{{ r.event.wiki_title|wiki_url }}">উইকি পাতা</a>{% endif %}</li>
+  {% empty %}<li class="ak-muted">এখনো কোনো আয়োজনে উপস্থিতি নেই।</li>
+  {% endfor %}
+  </ul>
+</div>
+{% endblock %}

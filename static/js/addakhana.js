@@ -1,0 +1,152 @@
+/* আড্ডাখানা — small progressive enhancements. Every feature also works without JavaScript. */
+(function () {
+  'use strict';
+
+  var BN = '০১২৩৪৫৬৭৮৯';
+  function bn(n) { return String(n).replace(/[0-9]/g, function (d) { return BN[d]; }); }
+
+  function csrf() {
+    var input = document.querySelector('input[name=csrfmiddlewaretoken]');
+    return input ? input.value : '';
+  }
+
+  function post(url, data) {
+    var body = new FormData();
+    Object.keys(data || {}).forEach(function (k) { body.append(k, data[k]); });
+    return fetch(url, {
+      method: 'POST',
+      body: body,
+      credentials: 'same-origin',
+      headers: { 'X-CSRFToken': csrf(), 'X-Requested-With': 'fetch' }
+    }).then(function (r) {
+      if (!r.ok) { throw new Error('HTTP ' + r.status); }
+      return r.json();
+    });
+  }
+
+  /* --- check-in: mark attended without reloading ------------------------- */
+  function updateCount(present) {
+    var count = document.getElementById('present-count');
+    var bar = document.getElementById('present-bar');
+    if (count) { count.textContent = bn(present); }
+    if (bar) {
+      var total = parseInt(bar.getAttribute('data-total'), 10) || 0;
+      bar.setAttribute('aria-valuenow', present);
+      var fill = bar.querySelector('span');
+      if (fill && total) { fill.style.width = Math.round(present * 100 / total) + '%'; }
+    }
+  }
+
+  document.querySelectorAll('form.js-toggle').forEach(function (form) {
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var button = form.querySelector('button');
+      button.disabled = true;
+      post(form.action, {}).then(function (data) {
+        if (data.attended) {
+          button.className = 'cdx-button';
+          button.style.borderColor = 'var(--color-success)';
+          button.style.color = 'var(--color-success)';
+          button.setAttribute('aria-pressed', 'true');
+          button.textContent = '✓ ' + data.time;
+        } else {
+          button.className = 'cdx-button cdx-button--action-progressive';
+          button.style.borderColor = '';
+          button.style.color = '';
+          button.setAttribute('aria-pressed', 'false');
+          button.textContent = 'এসেছেন';
+        }
+        updateCount(data.present);
+      }).catch(function () { form.submit(); }).finally(function () { button.disabled = false; });
+    });
+  });
+
+  /* --- check-in: scan the QR code on the invitation card ---------------------- */
+  var scanBox = document.getElementById('scanner');
+  if (scanBox) {
+    var scanButton = scanBox.querySelector('.js-scan');
+    var video = document.getElementById('scan-video');
+    var result = document.getElementById('scan-result');
+    var stream = null;
+    var busy = false;
+
+    function stop() {
+      if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); }
+      stream = null;
+      video.classList.add('ak-hidden');
+    }
+
+    scanButton.addEventListener('click', function () {
+      if (stream) { stop(); return; }
+      if (!('BarcodeDetector' in window) || !navigator.mediaDevices) {
+        result.textContent = 'এই ব্রাউজারে QR স্ক্যান হয় না। নিচে টিকিট কোড লিখুন।';
+        return;
+      }
+      var detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function (s) {
+        stream = s;
+        video.srcObject = s;
+        video.classList.remove('ak-hidden');
+        video.play();
+        result.textContent = 'ক্যামেরা নিমন্ত্রণপত্রের QR কোডের দিকে ধরুন…';
+        (function loop() {
+          if (!stream) { return; }
+          detector.detect(video).then(function (codes) {
+            if (codes.length && !busy) {
+              busy = true;
+              post(scanBox.getAttribute('data-url'), { code: codes[0].rawValue }).then(function (data) {
+                if (data.ok) {
+                  result.textContent = '✓ ' + data.name + ': এসেছেন' + (data.consent === 'no' ? ' · ছবি তোলা যাবে না' : '');
+                } else {
+                  result.textContent = 'এই আয়োজনের নিমন্ত্রণপত্র নয়।';
+                }
+              }).catch(function () {
+                result.textContent = 'যাচাই করা যায়নি; আবার চেষ্টা করুন।';
+              }).finally(function () { setTimeout(function () { busy = false; }, 1500); });
+            }
+          }).catch(function () {}).finally(function () { setTimeout(loop, 300); });
+        })();
+      }).catch(function () {
+        result.textContent = 'ক্যামেরা চালু করা যায়নি। নিচে টিকিট কোড লিখুন।';
+      });
+    });
+  }
+
+  /* --- registrations: reveal a phone number (audited) -------------------------- */
+  document.querySelectorAll('.js-reveal').forEach(function (button) {
+    button.addEventListener('click', function () {
+      post(button.getAttribute('data-url'), {}).then(function (data) {
+        var span = button.previousElementSibling;
+        if (span) { span.textContent = data.phone; }
+        button.remove();
+      });
+    });
+  });
+})();
+
+/* --- light / dark switch (the choice is remembered on this device) ------------------ */
+(function () {
+  'use strict';
+  var root = document.documentElement;
+  function current() {
+    var t = root.getAttribute('data-theme');
+    if (t) { return t; }
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  document.querySelectorAll('[data-theme-toggle]').forEach(function (button) {
+    function sync() {
+      var dark = current() === 'dark';
+      var label = dark ? 'হালকা রঙে দেখুন' : 'গাঢ় রঙে দেখুন';
+      button.setAttribute('aria-pressed', dark ? 'true' : 'false');
+      button.setAttribute('aria-label', label);
+      button.setAttribute('title', label);
+    }
+    sync();
+    button.addEventListener('click', function () {
+      var next = current() === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('ak-theme', next); } catch (e) { /* not saved, still switches */ }
+      sync();
+    });
+  });
+})();

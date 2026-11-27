@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}নিবন্ধন: {{ event.title }}{% endblock %}
+{% block main_class %}ak-main--narrow{% endblock %}
+{% block content %}
+<div class="ak-stack">
+  <p class="ak-crumbs"><a href="{{ event.get_absolute_url }}">{{ event.title }}</a> › নিবন্ধন</p>
+  <div class="ak-stack ak-stack--sm" style="gap:2px">
+    <h1 class="ak-h1">নিবন্ধন</h1>
+    <p class="ak-p ak-small ak-muted">{{ event.title }} · {{ event.start_at|bn_date_short }}, {{ event.start_at|bn_time }}</p>
+  </div>
+  <form method="post" class="ak-form ak-card">{% csrf_token %}
+    {% include "includes/form_errors.html" %}
+    {% if form.questions %}<div class="cdx-message cdx-message--block"><span class="cdx-message__icon"></span><div class="cdx-message__content">আয়োজকেরা {{ form.questions|length|bn }}টা জিনিস জানতে চান</div></div>{% endif %}
+    {% for field in form %}
+      {% if field.name != 'publish_name' %}
+        {% include "includes/field.html" with inline=True %}
+        {% if field.field.sensitive %}<p class="ak-p ak-xsmall ak-muted" style="margin-top:-10px">{% icon 'cdxIconLock' 12 %} এটা শুধু সমন্বয়কেরা দেখবেন; আয়োজনের {{ site.retention_sensitive_days|bn }} দিন পর মুছে ফেলা হবে</p>{% endif %}
+      {% endif %}
+    {% endfor %}
+    <hr class="ak-hr">
+    {% include "includes/field.html" with field=form.publish_name %}
+    {% if site.feature_photo_consent %}<p class="ak-p ak-small">{% icon 'cdxIconCamera' 16 %} ছবির সম্মতি: {{ user.get_photo_consent_display|default:"জানাননি" }} · <a href="{% url 'accounts:profile' %}">বদলান</a></p>{% endif %}
+    <button class="cdx-button cdx-button--action-progressive cdx-button--weight-primary cdx-button--size-large ak-full" type="submit">নিবন্ধন নিশ্চিত করুন</button>
+    <p class="ak-p ak-xsmall ak-muted" style="text-align:center">পরে চাইলে নিবন্ধন বাতিল করতে পারবেন</p>
+  </form>
+</div>
+{% endblock %}

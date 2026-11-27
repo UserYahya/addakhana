@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}সিস্টেম{% endblock %}
+{% block content %}
+<div class="ak-stack">
+  <h1 class="ak-h1">সুপার অ্যাডমিন</h1>
+  {% include "manage/_nav.html" %}
+  <div class="ak-grid">
+    {% for name, ok, detail in checks %}
+    <div class="ak-card ak-stack ak-stack--sm"><span class="ak-chip {% if ok %}ak-chip--ok{% else %}ak-chip--never{% endif %}" style="align-self:flex-start">{% if ok %}ঠিক আছে{% else %}সমস্যা{% endif %}</span><strong>{{ name }}</strong><span class="ak-xsmall ak-muted">{{ detail }}</span></div>
+    {% endfor %}
+    <div class="ak-card ak-stack ak-stack--sm"><span class="ak-chip {% if failed_deliveries %}ak-chip--warn{% else %}ak-chip--ok{% endif %}" style="align-self:flex-start">৭ দিন</span><strong>ব্যর্থ বার্তা</strong><span class="ak-xsmall ak-muted">{{ failed_deliveries|bn }}টি · <a href="{% url 'manage:notifications' %}">দেখুন</a></span></div>
+  </div>
+  <section class="ak-card ak-stack">
+    <h2 class="ak-h3">পরীক্ষা করে দেখুন</h2>
+    <form method="post" class="ak-row">{% csrf_token %}
+      <button class="cdx-button" name="action" value="test_email" type="submit">পরীক্ষামূলক ইমেইল (আমাকে)</button>
+      <button class="cdx-button" name="action" value="test_sms" type="submit">পরীক্ষামূলক SMS (আমাকে)</button>
+      <button class="cdx-button" name="action" value="balance" type="submit">MiM ব্যালান্স</button>
+      <button class="cdx-button" name="action" value="brevo" type="submit">Brevo কোটা</button>
+      <button class="cdx-button" name="action" value="ip" type="submit">সার্ভারের IP</button>
+    </form>
+    {% if extra %}<ul class="ak-list ak-small">
+      {% if 'test_email' in extra %}<li>ইমেইল: {{ extra.test_email }}</li>{% endif %}
+      {% if 'test_sms' in extra %}<li>SMS: {{ extra.test_sms }}</li>{% endif %}
+      {% if 'balance' in extra %}<li>MiM ব্যালান্স: {{ extra.balance|default:"পাওয়া যায়নি" }}</li>{% endif %}
+      {% if 'brevo' in extra %}<li>Brevo: {{ extra.brevo|default:"পাওয়া যায়নি" }}</li>{% endif %}
+      {% if 'ip' in extra %}<li>সার্ভারের IP: {{ extra.ip|default:"পাওয়া যায়নি" }}{% if site.mim_whitelisted_ip %} · MiM-এ হোয়াইটলিস্ট: {{ site.mim_whitelisted_ip }} {% if extra.ip == site.mim_whitelisted_ip %}<span class="ak-chip ak-chip--ok">মিলেছে</span>{% else %}<span class="ak-chip ak-chip--never">মেলেনি; MiM-এ হালনাগাদ করুন</span>{% endif %}{% endif %}</li>{% endif %}
+    </ul>{% endif %}
+  </section>
+  <section class="ak-card ak-card--flush">
+    <h2 class="ak-card__head ak-h3" style="margin:0">নিয়মিত কাজ</h2>
+    <ul class="ak-rows">{% for b in beats %}<li><span class="ak-mono ak-small">{{ b.name }}</span><span class="ak-xsmall ak-muted">{{ b.last_at|date:"Y-m-d H:i" }} · {{ b.info }}</span></li>{% empty %}<li class="ak-muted">এখনো চলেনি। worker চালু আছে কি না দেখুন।</li>{% endfor %}</ul>
+  </section>
+</div>
+{% endblock %}

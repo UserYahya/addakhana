@@ -1,0 +1,2 @@
+{% if form.non_field_errors %}<div class="cdx-message cdx-message--block cdx-message--error"><span class="cdx-message__icon"></span><div class="cdx-message__content">{% for e in form.non_field_errors %}{{ e }} {% endfor %}</div></div>{% endif %}
+{% if form.errors and not form.non_field_errors %}<div class="cdx-message cdx-message--block cdx-message--error"><span class="cdx-message__icon"></span><div class="cdx-message__content">ফর্মে কিছু ভুল আছে; নিচে চিহ্নিত ঘরগুলো দেখুন।</div></div>{% endif %}

@@ -1,0 +1,11 @@
+Kalpurush (কালপুরুষ), version 0.258
+Copyright: Md. Tanbin Islam Siyam, developed under the Avro Font Development Project
+(OmicronLab, http://www.omicronlab.com). Latin glyphs are from Gentium.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.0.
+No modification of the license is permitted, only verbatim copy is allowed.
+The full licence text and FAQ: https://openfontlicense.org
+
+The file in this folder is the unmodified original (Kalpurush.ttf, as distributed by
+OmicronLab); its licence notice is also embedded in the font's metadata (name table,
+IDs 10, 13 and 14). Addakhana serves it as-is.

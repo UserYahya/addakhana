@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}ফটোগ্রাফারের তালিকা{% endblock %}
+{% block main_class %}ak-main--narrow{% endblock %}
+{% block content %}
+<div class="ak-stack">
+  <p class="ak-crumbs"><a href="{% url 'events:checkin' event.slug %}">চেক-ইন</a> › ফটোগ্রাফারের তালিকা</p>
+  <h1 class="ak-h1 ak-h1--rule">ছবি তোলার আগে দেখে নিন</h1>
+  <ul class="ak-rows ak-card ak-card--flush">
+  {% for r in regs %}<li><span>{{ r.user.name }} <span class="ak-person__user">User:{{ r.user.username }}</span></span>{% if r.photo_consent == 'no' %}<span class="ak-chip ak-chip--never">ছবি তোলা যাবে না</span>{% else %}<span class="ak-chip ak-chip--warn">আগে জিজ্ঞেস করুন</span>{% endif %}</li>
+  {% empty %}<li class="ak-muted">সবাই ছবি তুলতে রাজি।</li>{% endfor %}
+  </ul>
+  <p class="ak-p ak-small ak-muted">যাঁদের ছবি তোলা যাবে না, তাঁদের ছবি কমন্সে আপলোড করবেন না।</p>
+</div>
+{% endblock %}

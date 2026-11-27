@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}সমন্বয়ক · {{ community.short_name }}{% endblock %}
+{% block main_class %}ak-main--narrow{% endblock %}
+{% block content %}
+<div class="ak-stack ak-stack--lg">
+  <div class="ak-stack ak-stack--sm"><p class="ak-crumbs"><a href="{% url 'communities:detail' community.slug %}">{{ community.name }}</a> › সমন্বয়ক</p>
+  <h1 class="ak-h1 ak-h1--rule">সমন্বয়ক</h1>
+  <p class="ak-p ak-small ak-muted">প্রতিটি সম্প্রদায়ে একজন প্রধান সমন্বয়ক ও সর্বোচ্চ {{ max_deputies|bn }} জন সহ-সমন্বয়ক থাকেন।</p></div>
+  <ul class="ak-rows ak-card ak-card--flush">
+  {% for r in roles %}
+    <li><div class="ak-person"><span class="ak-avatar">{{ r.user.initials }}</span><span class="ak-stack" style="gap:0"><span class="ak-person__name">{{ r.user.name }}</span><span class="ak-person__user">{{ r.get_role_display }} · User:{{ r.user.username }}</span></span></div>
+      {% if user.is_superadmin or r.role == 'deputy' %}<form method="post" action="{% url 'communities:role_remove' community.slug r.pk %}" class="ak-inline-form">{% csrf_token %}<button class="cdx-button cdx-button--weight-quiet cdx-button--action-destructive" type="submit">সরান</button></form>{% endif %}</li>
+  {% empty %}<li class="ak-muted">এখনো কাউকে দায়িত্ব দেওয়া হয়নি।</li>
+  {% endfor %}
+  </ul>
+  <form method="post" class="ak-form ak-card">{% csrf_token %}
+    <h2 class="ak-h3">দায়িত্ব দিন</h2>
+    {% include "includes/form_errors.html" %}
+    {% include "includes/field.html" with field=form.username %}
+    {% include "includes/field.html" with field=form.role inline=True %}
+    <div><button class="cdx-button cdx-button--action-progressive cdx-button--weight-primary" type="submit">দায়িত্ব দিন</button></div>
+  </form>
+</div>
+{% endblock %}

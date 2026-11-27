@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}আমার প্রোফাইল{% endblock %}
+{% block main_class %}ak-main--narrow{% endblock %}
+{% block content %}
+<div class="ak-stack">
+  <h1 class="ak-h1 ak-h1--rule">আমার প্রোফাইল</h1>
+  <div class="ak-card ak-row ak-row--between">
+    <div class="ak-person"><span class="ak-avatar ak-avatar--brand">{{ user.initials }}</span>
+      <span class="ak-stack" style="gap:0"><span class="ak-person__name">{{ user.name }}</span><span class="ak-person__user">User:{{ user.username }}</span></span></div>
+    <span class="ak-small ak-muted">উইকি ইমেইল: {{ user.wiki_email|default:"নেই" }}{% if user.email_override %} · অন্য ঠিকানা: {{ user.email_override }} {% if user.email_override_verified %}<span class="ak-chip ak-chip--ok">নিশ্চিত</span>{% else %}<span class="ak-chip ak-chip--warn">নিশ্চিত করা বাকি</span>{% endif %}{% endif %}</span>
+  </div>
+  <form method="post" class="ak-form ak-card">{% csrf_token %}
+    {% include "includes/form_errors.html" %}
+    {% for field in form %}{% include "includes/field.html" %}{% endfor %}
+    {% if site.feature_phone and user.phone and not user.phone_verified_at and site.feature_phone_otp %}<p class="ak-p ak-small"><a href="{% url 'accounts:verify_phone' %}">মোবাইল নম্বর নিশ্চিত করুন</a></p>{% endif %}
+    <div><button class="cdx-button cdx-button--action-progressive cdx-button--weight-primary" type="submit">সেভ করুন</button></div>
+  </form>
+  <section class="ak-card ak-stack ak-stack--sm">
+    <h2 class="ak-h3">আমার তথ্য</h2>
+    <p class="ak-p ak-small ak-muted">আড্ডাখানায় আপনার যত তথ্য আছে, সব একটা ফাইলে নামাতে পারেন, অথবা অ্যাকাউন্ট মুছে দিতে পারেন।</p>
+    <div class="ak-row">
+      <a class="cdx-button cdx-button--fake-button cdx-button--fake-button--enabled" href="{% url 'accounts:export' %}">{% icon 'cdxIconDownload' 16 %} তথ্য ডাউনলোড</a>
+      <a class="cdx-button cdx-button--fake-button cdx-button--fake-button--enabled cdx-button--action-destructive" href="{% url 'accounts:delete' %}">অ্যাকাউন্ট মুছুন</a>
+    </div>
+  </section>
+</div>
+{% endblock %}

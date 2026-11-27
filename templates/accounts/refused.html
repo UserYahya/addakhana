@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}লগইন করা যায়নি{% endblock %}
+{% block main_class %}ak-main--narrow{% endblock %}
+{% block content %}
+<div class="ak-card ak-stack">
+  <h1 class="ak-h1">লগইন করা যায়নি</h1>
+  {% if reason == "locked" or reason == "blocked" %}<p class="ak-p">আপনার উইকিমিডিয়া অ্যাকাউন্টে বাধা থাকায় আড্ডাখানায় লগইন করা যাচ্ছে না।</p>
+  {% elif reason == "banned" or reason == "inactive" %}<p class="ak-p">এই অ্যাকাউন্ট দিয়ে আড্ডাখানায় লগইন করা যাবে না। ভুল মনে হলে উইকিমিডিয়া বাংলাদেশের সঙ্গে যোগাযোগ করুন।</p>
+  {% else %}<p class="ak-p">উইকিমিডিয়া থেকে প্রয়োজনীয় তথ্য পাওয়া যায়নি। আবার চেষ্টা করুন।</p>{% endif %}
+  <p class="ak-p"><a href="{% url 'accounts:login' %}">লগইন পাতায় ফিরে যান</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}অ্যাকাউন্ট মুছুন{% endblock %}
+{% block main_class %}ak-main--narrow{% endblock %}
+{% block content %}
+<div class="ak-stack">
+  <h1 class="ak-h1 ak-h1--rule">অ্যাকাউন্ট মুছুন</h1>
+  <div class="cdx-message cdx-message--block cdx-message--warning"><span class="cdx-message__icon"></span><div class="cdx-message__content">আপনার ইমেইল, ফোন, প্রশ্নের উত্তর আর সম্প্রদায়ের সদস্যপদ মুছে যাবে। এটা আর ফেরানো যাবে না। উইকি পাতায় আগে প্রকাশ হওয়া নাম উইকির ইতিহাসে থেকে যাবে।</div></div>
+  <form method="post" class="ak-form ak-card">{% csrf_token %}
+    {% include "includes/field.html" with field=form.confirm %}
+    <div><button class="cdx-button cdx-button--action-destructive cdx-button--weight-primary" type="submit">স্থায়ীভাবে মুছুন</button></div>
+  </form>
+</div>
+{% endblock %}

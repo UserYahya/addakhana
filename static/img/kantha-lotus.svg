@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="6 5">
+  <!-- A kantha "padma": running-stitch rings around an eight-petal lotus, in the Wikimedia colours. -->
+  <circle cx="100" cy="100" r="96" stroke="#990000"/>
+  <circle cx="100" cy="100" r="86" stroke="#339966"/>
+  <circle cx="100" cy="100" r="76" stroke="#006699"/>
+  <circle cx="100" cy="100" r="62" stroke="#990000" stroke-dasharray="3 6"/>
+  <g stroke="#339966">
+    <ellipse cx="100" cy="66" rx="10" ry="24"/>
+    <ellipse cx="100" cy="66" rx="10" ry="24" transform="rotate(90 100 100)"/>
+    <ellipse cx="100" cy="66" rx="10" ry="24" transform="rotate(180 100 100)"/>
+    <ellipse cx="100" cy="66" rx="10" ry="24" transform="rotate(270 100 100)"/>
+  </g>
+  <g stroke="#990000">
+    <ellipse cx="100" cy="70" rx="8" ry="20" transform="rotate(45 100 100)"/>
+    <ellipse cx="100" cy="70" rx="8" ry="20" transform="rotate(135 100 100)"/>
+    <ellipse cx="100" cy="70" rx="8" ry="20" transform="rotate(225 100 100)"/>
+    <ellipse cx="100" cy="70" rx="8" ry="20" transform="rotate(315 100 100)"/>
+  </g>
+  <circle cx="100" cy="100" r="9" stroke="#006699" stroke-dasharray="4 4"/>
+</svg>

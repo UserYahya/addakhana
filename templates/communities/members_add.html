@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}সদস্য যোগ করুন{% endblock %}
+{% block main_class %}ak-main--narrow{% endblock %}
+{% block content %}
+<div class="ak-stack ak-stack--lg">
+  <div class="ak-stack ak-stack--sm"><p class="ak-crumbs"><a href="{% url 'communities:detail' community.slug %}">{{ community.name }}</a> › সদস্য যোগ করুন</p>
+  <h1 class="ak-h1 ak-h1--rule">সদস্য যোগ করুন</h1>
+  <p class="ak-p ak-muted ak-small">যোগ করার আগে প্রতিটা অ্যাকাউন্ট উইকিমিডিয়ায় মিলিয়ে দেখা হবে: কত দিনের পুরোনো, কতগুলো সম্পাদনা, কোনো বাধা আছে কি না।</p></div>
+  <form method="post" action="{% url 'communities:members_add' community.slug %}" class="ak-form ak-card">{% csrf_token %}
+    {% include "includes/field.html" with field=form.usernames %}
+    <div><button class="cdx-button cdx-button--action-progressive cdx-button--weight-primary" type="submit">যাচাই করুন</button></div>
+  </form>
+  <section class="ak-stack">
+    <h2 class="ak-h2">আগের আয়োজনের উইকি পাতা থেকে আনুন</h2>
+    <form method="post" action="{% url 'communities:members_import' community.slug %}" class="ak-form ak-card">{% csrf_token %}
+      {% include "includes/field.html" with field=import_form.title %}
+      <div><button class="cdx-button" type="submit">পাতা থেকে নাম আনুন</button></div>
+    </form>
+  </section>
+</div>
+{% endblock %}

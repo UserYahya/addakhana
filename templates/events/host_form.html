@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }}: সম্পাদনা{% endblock %}
+{% block main_class %}ak-main--narrow{% endblock %}
+{% block content %}
+<div class="ak-stack">
+  <p class="ak-crumbs"><a href="{{ event.get_absolute_url }}">{{ event.title }}</a> › সম্পাদনা</p>
+  <h1 class="ak-h1 ak-h1--rule">হোস্ট হিসেবে সম্পাদনা</h1>
+  <p class="ak-p ak-small ak-muted">তারিখ, সময়, স্থান বা আসন বদলাতে <a href="{% url 'events:change_request' event.slug %}">সমন্বয়কের কাছে অনুরোধ পাঠান</a>।</p>
+  <form method="post" class="ak-form ak-card">{% csrf_token %}
+    {% for field in form %}{% include "includes/field.html" %}{% endfor %}
+    <div><button class="cdx-button cdx-button--action-progressive cdx-button--weight-primary" type="submit">সেভ করুন</button></div>
+  </form>
+</div>
+{% endblock %}

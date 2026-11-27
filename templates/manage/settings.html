@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}সেটিংস{% endblock %}
+{% block content %}
+<div class="ak-stack">
+  <h1 class="ak-h1">সুপার অ্যাডমিন</h1>
+  {% include "manage/_nav.html" %}
+  <div class="cdx-message cdx-message--block cdx-message--warning"><span class="cdx-message__icon"></span><div class="cdx-message__content">ব্যক্তিগত তথ্যের সুইচগুলো (ফোন, অন্য ইমেইল, প্রদর্শিত নাম, ছবির সম্মতি, নিবন্ধনের প্রশ্ন) শুধু Wikimedia Cloud Services-এর লিখিত অনুমতির পর চালু করুন (PLAN.md §17.2)।</div></div>
+  <form method="post" class="ak-stack">{% csrf_token %}
+    <input type="hidden" name="form" value="settings">
+    {% include "includes/form_errors.html" %}
+    {% for title, fields in sections %}
+    <section class="ak-card ak-form">
+      <h2 class="ak-section-title">{{ title }}</h2>
+      {% for field in fields %}{% include "includes/field.html" %}{% endfor %}
+    </section>
+    {% endfor %}
+    <div><button class="cdx-button cdx-button--action-progressive cdx-button--weight-primary" type="submit">সেটিংস সেভ করুন</button></div>
+  </form>
+  <form method="post" class="ak-card ak-form">{% csrf_token %}
+    <input type="hidden" name="form" value="mapping">
+    <h2 class="ak-section-title">উইকি টেমপ্লেটের প্যারামিটার</h2>
+    <p class="ak-p ak-small ak-muted">সম্প্রদায় টেমপ্লেটের কোনো প্যারামিটারের নাম বদলালে এখানে ঠিক করুন; কোড বদলাতে হবে না।</p>
+    {% include "includes/field.html" with field=mapping_form.mapping %}
+    <div><button class="cdx-button" type="submit">টেমপ্লেটের নাম সেভ করুন</button></div>
+  </form>
+</div>
+{% endblock %}

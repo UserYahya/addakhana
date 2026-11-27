@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}চেক-ইন · {{ event.title }}{% endblock %}
+{% block main_class %}ak-main--narrow{% endblock %}
+{% block content %}
+<div class="ak-stack">
+  <p class="ak-crumbs"><a href="{{ event.get_absolute_url }}">{{ event.title }}</a> › চেক-ইন</p>
+  <section class="ak-card ak-stack ak-stack--sm">
+    <p class="ak-p ak-small ak-muted">{{ event.title }} · {{ event.start_at|bn_date_short }}, {{ event.start_at|bn_time }}</p>
+    <p class="ak-p"><span class="ak-bignum" id="present-count">{{ present|bn }}</span> জন এসেছেন, মোট নিবন্ধিত {{ total|bn }} জন</p>
+    <div class="ak-progress" role="progressbar" aria-label="উপস্থিতি" aria-valuemin="0" aria-valuemax="{{ total }}" aria-valuenow="{{ present }}" id="present-bar" data-total="{{ total }}"><span style="width:{{ percent }}%"></span></div>
+  </section>
+
+  <section class="ak-card ak-stack ak-stack--sm" id="scanner" data-url="{% url 'events:checkin_code' event.slug %}">
+    <button class="cdx-button cdx-button--action-progressive cdx-button--weight-primary cdx-button--size-large ak-full js-scan" type="button">{% icon 'cdxIconQrCode' 20 %} নিমন্ত্রণপত্রের QR স্ক্যান করুন</button>
+    <video class="ak-hidden" id="scan-video" playsinline muted style="width:100%;border-radius:2px"></video>
+    <p class="ak-p ak-small" id="scan-result" role="status" aria-live="polite"></p>
+    <form method="post" action="{% url 'events:checkin_code' event.slug %}" class="ak-row">{% csrf_token %}
+      <div class="cdx-text-input" style="max-width:220px"><input class="cdx-text-input__input" name="code" placeholder="অথবা টিকিট কোড" aria-label="টিকিট কোড" autocomplete="off"></div>
+      <button class="cdx-button" type="submit">উপস্থিত</button>
+    </form>
+  </section>
+
+  <form method="get" class="ak-row"><div class="cdx-text-input" style="max-width:360px"><input class="cdx-text-input__input" type="search" name="q" value="{{ query }}" placeholder="নাম বা ব্যবহারকারী নাম দিয়ে খুঁজুন" aria-label="খুঁজুন"></div><button class="cdx-button" type="submit">খুঁজুন</button></form>
+
+  <ul class="ak-rows ak-card ak-card--flush" id="checkin-list">
+  {% for r in regs %}
+    <li>
+      <div class="ak-person"><span class="ak-avatar">{{ r.user.initials }}</span>
+        <span class="ak-stack" style="gap:2px"><span class="ak-person__name">{{ r.user.name }}</span><span class="ak-person__user">User:{{ r.user.username }}</span>
+        {% if site.feature_photo_consent %}{% if r.photo_consent == 'no' %}<span class="ak-chip ak-chip--never" style="align-self:flex-start">{% icon 'cdxIconCamera' 12 %} ছবি তোলা যাবে না</span>{% elif r.photo_consent == 'ask' %}<span class="ak-chip ak-chip--warn" style="align-self:flex-start">ছবির আগে জিজ্ঞেস করুন</span>{% endif %}{% endif %}</span></div>
+      <form method="post" action="{% url 'events:checkin_toggle' event.slug r.pk %}" class="ak-inline-form js-toggle">{% csrf_token %}
+        {% if r.attended %}<button class="cdx-button" type="submit" aria-pressed="true" style="border-color:var(--color-success);color:var(--color-success)">{% icon 'cdxIconCheck' 14 %} {{ r.checked_in_at|bn_time }}</button>
+        {% else %}<button class="cdx-button cdx-button--action-progressive" type="submit" aria-pressed="false">এসেছেন</button>{% endif %}
+      </form>
+    </li>
+  {% empty %}<li class="ak-muted">কাউকে পাওয়া গেল না।</li>
+  {% endfor %}
+  </ul>
+
+  {% if site.feature_photo_consent %}
+  <section class="ak-card ak-stack ak-stack--sm">
+    <h2 class="ak-h3">ফটোগ্রাফারদের জন্য</h2>
+    <p class="ak-p ak-small">ছবি তোলা যাবে না: <strong>{{ no_photo|bn }} জন</strong> · আগে জিজ্ঞেস করতে হবে: <strong>{{ ask_photo|bn }} জন</strong></p>
+    <a class="cdx-button cdx-button--fake-button cdx-button--fake-button--enabled" style="align-self:flex-start" href="{% url 'events:photo_list' event.slug %}">তালিকা দেখুন</a>
+    <p class="ak-p ak-xsmall ak-muted">পরামর্শ: যাঁদের ছবি তোলা যাবে না, তাঁদের লাল ফিতার ব্যাজ দিন।</p>
+  </section>
+  {% endif %}
+
+  <form method="post" action="{% url 'events:checkin_walkin' event.slug %}" class="ak-card ak-form">{% csrf_token %}
+    <h2 class="ak-h3">ওয়াক-ইন সদস্য</h2>
+    <div class="ak-row"><div class="cdx-text-input" style="max-width:260px"><input class="cdx-text-input__input" name="username" placeholder="ব্যবহারকারী নাম" aria-label="ব্যবহারকারী নাম" required></div>
+    <button class="cdx-button" type="submit">চেক-ইন করুন</button></div>
+    <p class="ak-p ak-xsmall ak-muted">শুধু সম্প্রদায়ের সদস্যদের চেক-ইন করা যায়।</p>
+  </form>
+</div>
+{% endblock %}
+

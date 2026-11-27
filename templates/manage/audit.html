@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}অডিট লগ{% endblock %}
+{% block content %}
+<div class="ak-stack">
+  <h1 class="ak-h1">সুপার অ্যাডমিন</h1>
+  {% include "manage/_nav.html" %}
+  <form method="get" class="ak-card ak-row">
+    <div class="cdx-text-input" style="max-width:200px"><input class="cdx-text-input__input" name="action" value="{{ action }}" placeholder="কাজ (যেমন phone.reveal)" aria-label="কাজ"></div>
+    <div class="cdx-text-input" style="max-width:200px"><input class="cdx-text-input__input" name="actor" value="{{ actor }}" placeholder="কে" aria-label="কে"></div>
+    <select class="cdx-select" name="community" aria-label="সম্প্রদায়" style="width:auto"><option value="">সব সম্প্রদায়</option>{% for c in communities %}<option value="{{ c.pk }}"{% if c.pk|stringformat:'s' == community %} selected{% endif %}>{{ c.short_name }}</option>{% endfor %}</select>
+    <button class="cdx-button" type="submit">ছাঁকুন</button>
+  </form>
+  <div class="ak-card ak-card--flush ak-table-wrap">
+    <table class="ak-table">
+      <thead><tr><th>সময়</th><th>কে</th><th>কাজ</th><th>লক্ষ্য</th><th>বিস্তারিত</th></tr></thead>
+      <tbody>{% for a in page %}<tr><td class="ak-xsmall" style="white-space:nowrap">{{ a.created_at|date:"Y-m-d H:i" }}</td><td class="ak-small">{{ a.actor.username|default:"সিস্টেম" }}</td><td class="ak-mono ak-xsmall">{{ a.action }}</td><td class="ak-xsmall">{{ a.target_type }} {{ a.target_id }}</td><td class="ak-xsmall ak-mono">{% if a.data %}{{ a.data }}{% endif %}</td></tr>
+      {% empty %}<tr><td colspan="5" class="ak-empty">কিছু নেই।</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  {% include "manage/_pager.html" %}
+</div>
+{% endblock %}

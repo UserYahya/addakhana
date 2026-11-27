@@ -1,0 +1,14 @@
+# Toolforge jobs for Addakhana. Load with: toolforge jobs load jobs.yaml
+# The image name follows the tool name; change "addakhana" if the tool is called something else.
+- name: worker
+  command: worker
+  image: tool-addakhana/tool-addakhana:latest
+  continuous: true
+  mount: all
+  emails: onfailure
+- name: backup
+  command: backup
+  image: tool-addakhana/tool-addakhana:latest
+  schedule: "17 3 * * *"
+  mount: all
+  emails: onfailure

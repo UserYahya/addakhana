@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}টেকনিক্যাল লগ{% endblock %}
+{% block content %}
+<div class="ak-stack">
+  <h1 class="ak-h1">সুপার অ্যাডমিন</h1>
+  {% include "manage/_nav.html" %}
+  <form method="get" class="ak-card ak-row">
+    <select class="cdx-select" name="level" aria-label="মাত্রা" style="width:auto"><option value="">সব মাত্রা</option>{% for l in levels %}<option value="{{ l }}"{% if l == level %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+    <div class="cdx-text-input" style="max-width:180px"><input class="cdx-text-input__input" name="logger" value="{{ logger }}" placeholder="মডিউল (যেমন notify)" aria-label="মডিউল"></div>
+    <div class="cdx-text-input" style="max-width:240px"><input class="cdx-text-input__input" name="q" value="{{ q }}" placeholder="লেখা খুঁজুন" aria-label="লেখা খুঁজুন"></div>
+    <div class="cdx-text-input" style="max-width:160px"><input class="cdx-text-input__input" name="request_id" value="{{ request_id }}" placeholder="রিকোয়েস্ট আইডি" aria-label="রিকোয়েস্ট আইডি"></div>
+    <button class="cdx-button" type="submit">ছাঁকুন</button>
+  </form>
+  <div class="ak-card ak-card--flush ak-table-wrap">
+    <table class="ak-table">
+      <thead><tr><th>মাত্রা</th><th>সময়</th><th>মডিউল</th><th>বার্তা</th><th>পথ / রিকোয়েস্ট</th></tr></thead>
+      <tbody>
+      {% for log in page %}
+        <tr class="ak-logrow--{{ log.level }}"><td>{{ log.level }}</td><td class="ak-xsmall" style="white-space:nowrap">{{ log.created_at|date:"Y-m-d H:i:s" }}</td><td class="ak-xsmall">{{ log.logger }}</td>
+        <td class="ak-small">{{ log.message }}{% if log.exc_text %}<details><summary class="ak-xsmall">ট্রেসব্যাক</summary><pre class="ak-pre">{{ log.exc_text }}</pre></details>{% endif %}{% if log.context %}<pre class="ak-pre">{{ log.context }}</pre>{% endif %}</td>
+        <td class="ak-xsmall">{{ log.path }}{% if log.request_id %}<br><a href="?request_id={{ log.request_id }}">{{ log.request_id }}</a>{% endif %}{% if log.user_id %}<br>user #{{ log.user_id }}{% endif %}</td></tr>
+      {% empty %}<tr><td colspan="5" class="ak-empty">কোনো লগ নেই।</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "manage/_pager.html" %}
+</div>
+{% endblock %}

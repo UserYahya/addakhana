@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}সম্প্রদায়সমূহ{% endblock %}
+{% block content %}
+<div class="ak-stack">
+  <div class="ak-row ak-row--between">
+    <h1 class="ak-h1">সম্প্রদায়সমূহ</h1>
+    {% if user.is_superadmin %}<a class="cdx-button cdx-button--fake-button cdx-button--fake-button--enabled cdx-button--action-progressive" href="{% url 'communities:create' %}">{% icon 'cdxIconAdd' 16 %} নতুন সম্প্রদায়</a>{% endif %}
+  </div>
+  <div class="ak-grid">
+  {% for c in communities %}
+    <article class="ak-card ak-stack ak-stack--sm{% if c.status == 'proposed' %}" style="border-style:dashed{% endif %}">
+      <div class="ak-row ak-row--between"><a class="ak-event__title" href="{% url 'communities:detail' c.slug %}">{{ c.name }}</a>
+        {% if c.status == 'proposed' %}<span class="ak-chip ak-chip--muted">প্রস্তাবিত</span>{% endif %}</div>
+      <p class="ak-p ak-xsmall ak-muted">{{ c.get_kind_display }}{% if c.division %} · {{ c.division }} বিভাগ{% endif %} · {{ c.members|bn }} সদস্য</p>
+      {% if c.pk in mine %}<span class="ak-chip ak-chip--ok" style="align-self:flex-start">{% icon 'cdxIconCheck' 12 %} আপনি সদস্য</span>
+      {% elif c.pk in pending %}<span class="ak-chip ak-chip--warn" style="align-self:flex-start">উত্তরের অপেক্ষায়</span>
+      {% else %}<a class="ak-small" href="{% url 'communities:detail' c.slug %}">যোগ দেওয়ার অনুরোধ</a>{% endif %}
+    </article>
+  {% empty %}<p class="ak-empty">এখনো কোনো সম্প্রদায় নেই।</p>
+  {% endfor %}
+  </div>
+</div>
+{% endblock %}

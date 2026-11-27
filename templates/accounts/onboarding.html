@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}শুরু করুন{% endblock %}
+{% block main_class %}ak-main--narrow{% endblock %}
+{% block content %}
+<div class="ak-stack">
+  <div class="ak-stack ak-stack--sm">
+    <h1 class="ak-h1">আড্ডাখানায় স্বাগতম, {{ user.username }}</h1>
+    <div class="ak-kantha ak-kantha--short" aria-hidden="true"></div>
+    <p class="ak-p ak-muted">শুরুর আগে কয়েকটা জিনিস জেনে নিই। পরে প্রোফাইল থেকে সবই বদলাতে পারবেন।</p>
+  </div>
+  <form method="post" class="ak-form ak-card">{% csrf_token %}
+    {% include "includes/form_errors.html" %}
+    <div class="cdx-field"><div class="cdx-label"><span class="cdx-label__label"><span class="cdx-label__label__text">ইমেইল</span></span>
+      <span class="cdx-label__description">উইকি অ্যাকাউন্ট থেকে: <strong>{{ user.wiki_email|default:"কোনো নিশ্চিত ইমেইল নেই" }}</strong></span></div></div>
+    {% for field in form %}{% include "includes/field.html" %}{% endfor %}
+    <p class="ak-p ak-small"><a href="{% url 'core:privacy' %}">গোপনীয়তা নীতি</a> · <a href="{% url 'core:conduct' %}">আচরণবিধি</a></p>
+    <div><button class="cdx-button cdx-button--action-progressive cdx-button--weight-primary cdx-button--size-large" type="submit">সেভ করে এগিয়ে যান</button></div>
+  </form>
+</div>
+{% endblock %}

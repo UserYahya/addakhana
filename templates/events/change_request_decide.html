@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}হোস্টের অনুরোধ{% endblock %}
+{% block main_class %}ak-main--narrow{% endblock %}
+{% block content %}
+<div class="ak-stack">
+  <p class="ak-crumbs"><a href="{{ event.get_absolute_url }}">{{ event.title }}</a> › হোস্টের অনুরোধ</p>
+  <h1 class="ak-h1 ak-h1--rule">{{ cr.requested_by.name }}-এর পরিবর্তনের অনুরোধ</h1>
+  <div class="ak-card ak-stack ak-stack--sm">
+    {% if cr.changes.cancel %}<p class="ak-p"><strong>আয়োজনটি বাতিল করতে চান।</strong></p>{% endif %}
+    {% if cr.changes.date %}<p class="ak-p">নতুন তারিখ: {{ cr.changes.date }}</p>{% endif %}
+    {% if cr.changes.start_time %}<p class="ak-p">শুরু: {{ cr.changes.start_time }}{% if cr.changes.end_time %}, শেষ: {{ cr.changes.end_time }}{% endif %}</p>{% endif %}
+    {% if cr.changes.venue_name %}<p class="ak-p">নতুন ভেন্যু: {{ cr.changes.venue_name }} {{ cr.changes.area }}</p>{% endif %}
+    {% if cr.changes.capacity %}<p class="ak-p">নতুন আসন সংখ্যা: {{ cr.changes.capacity|bn }}</p>{% endif %}
+    <p class="ak-p ak-small ak-muted">কারণ: {{ cr.comment }}</p>
+    <p class="ak-p ak-xsmall ak-muted">অবস্থা: {{ cr.get_status_display }}</p>
+  </div>
+  {% if cr.status == 'pending' %}
+  <form method="post" class="ak-row">{% csrf_token %}
+    <button class="cdx-button cdx-button--action-progressive cdx-button--weight-primary" name="decision" value="approve" type="submit">অনুমোদন করে প্রয়োগ করুন</button>
+    <button class="cdx-button cdx-button--weight-quiet" name="decision" value="decline" type="submit">নাকচ করুন</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

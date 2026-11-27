@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}গোপনে জানান{% endblock %}
+{% block main_class %}ak-main--narrow{% endblock %}
+{% block content %}
+<div class="ak-stack">
+  <h1 class="ak-h1 ak-h1--rule">গোপনে জানান</h1>
+  {% if event %}<p class="ak-p ak-muted">আয়োজন: {{ event.title }}</p>{% endif %}
+  <form method="post" class="ak-form ak-card">{% csrf_token %}
+    {% if event %}<input type="hidden" name="event" value="{{ event.slug }}">{% endif %}
+    {% include "includes/field.html" with field=form.message %}
+    <div><button class="cdx-button cdx-button--action-progressive cdx-button--weight-primary" type="submit">গোপনে পাঠান</button></div>
+  </form>
+</div>
+{% endblock %}

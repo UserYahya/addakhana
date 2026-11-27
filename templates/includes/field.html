@@ -1,0 +1,54 @@
+{% with wt=field|widget_type %}{% if wt == 'checkbox' %}
+<div class="cdx-field">
+  <div class="cdx-checkbox">
+    <div class="cdx-checkbox__wrapper">
+      {{ field|add_attrs:"cdx-checkbox__input" }}
+      <span class="cdx-checkbox__icon"></span>
+      <div class="cdx-checkbox__label cdx-label">
+        <label for="{{ field.id_for_label }}" class="cdx-label__label"><span class="cdx-label__label__text">{{ field.label }}</span></label>
+        {% if field.help_text %}<span class="cdx-label__description">{{ field.help_text }}</span>{% endif %}
+      </div>
+    </div>
+  </div>
+  {% include "includes/field_errors.html" %}
+</div>
+{% elif wt == 'radioselect' or wt == 'checkboxselectmultiple' %}
+<fieldset class="cdx-field" style="border:0;padding:0;margin:0">
+  <legend class="cdx-label" style="padding:0">
+    <span class="cdx-label__label"><span class="cdx-label__label__text">{{ field.label }}</span>{% if not field.field.required and wt == 'radioselect' %}<span class="cdx-label__label__optional-flag"> (ঐচ্ছিক)</span>{% endif %}{% include "includes/field_meta.html" %}</span>
+    {% if field.help_text %}<span class="cdx-label__description">{{ field.help_text }}</span>{% endif %}
+  </legend>
+  <div class="ak-options{% if inline %} ak-options--inline{% endif %}">
+  {% for sub in field.subwidgets %}
+    {% if wt == 'radioselect' %}
+    <div class="cdx-radio"><div class="cdx-radio__wrapper">
+      <input id="{{ sub.data.attrs.id }}" class="cdx-radio__input" type="radio" name="{{ sub.data.name }}" value="{{ sub.data.value|stringformat:'s' }}"{% if sub.data.selected %} checked{% endif %}>
+      <span class="cdx-radio__icon"></span>
+      <div class="cdx-radio__label cdx-label"><label for="{{ sub.data.attrs.id }}" class="cdx-label__label"><span class="cdx-label__label__text">{{ sub.choice_label }}</span></label></div>
+    </div></div>
+    {% else %}
+    <div class="cdx-checkbox"><div class="cdx-checkbox__wrapper">
+      <input id="{{ sub.data.attrs.id }}" class="cdx-checkbox__input" type="checkbox" name="{{ sub.data.name }}" value="{{ sub.data.value|stringformat:'s' }}"{% if sub.data.selected %} checked{% endif %}>
+      <span class="cdx-checkbox__icon"></span>
+      <div class="cdx-checkbox__label cdx-label"><label for="{{ sub.data.attrs.id }}" class="cdx-label__label"><span class="cdx-label__label__text">{{ sub.choice_label }}</span></label></div>
+    </div></div>
+    {% endif %}
+  {% empty %}<p class="ak-p ak-muted ak-small">কোনো বিকল্প নেই।</p>
+  {% endfor %}
+  </div>
+  {% include "includes/field_errors.html" %}
+</fieldset>
+{% else %}
+<div class="cdx-field">
+  <div class="cdx-label">
+    <label class="cdx-label__label" for="{{ field.id_for_label }}"><span class="cdx-label__label__text">{{ field.label }}</span>{% if not field.field.required %}<span class="cdx-label__label__optional-flag"> (ঐচ্ছিক)</span>{% endif %}{% include "includes/field_meta.html" %}</label>
+    {% if field.help_text %}<span class="cdx-label__description">{{ field.help_text }}</span>{% endif %}
+  </div>
+  <div class="cdx-field__control">
+  {% if wt == 'select' or wt == 'selectmultiple' %}{{ field|add_attrs:"cdx-select" }}
+  {% elif wt == 'textarea' %}<div class="cdx-text-area">{{ field|add_attrs:"cdx-text-area__textarea" }}</div>
+  {% else %}<div class="cdx-text-input{% if field.errors %} cdx-text-input--status-error{% endif %}">{{ field|add_attrs:"cdx-text-input__input" }}</div>{% endif %}
+  </div>
+  {% include "includes/field_errors.html" %}
+</div>
+{% endif %}{% endwith %}

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>আড্ডাখানা · চেক-ইন</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&amp;family=Noto+Serif+Bengali:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3366cc}a:hover{color:#2a4b8d}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 14px;box-sizing:border-box;border-radius:2px;font:inherit;font-weight:700;font-size:15px;text-decoration:none;cursor:pointer;border:1px solid #a2a9b1;background:#f8f9fa;color:#202122}
+.btn:hover{background:#ffffff;color:#202122}
+.btn-primary{background:#3366cc;border-color:#3366cc;color:#ffffff}
+.btn-primary:hover{background:#2a4b8d;border-color:#2a4b8d;color:#ffffff}
+</style>
+</helmet>
+<div style="width: 390px; height: 1300px; box-sizing: border-box; background: #f8f9fa; color: #202122; font-family: 'Noto Sans Bengali', system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+
+  <header style="flex: none; display: flex; align-items: center; gap: 4px; height: 56px; padding: 0 12px 0 8px; background: #ffffff; border-bottom: 1px solid #eaecf0">
+    <a href="#back" aria-label="ফিরে যান" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #202122">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+    </a>
+    <h1 style="margin: 0; flex: 1; font-family: 'Noto Serif Bengali', Georgia, serif; font-size: 20px; font-weight: 600">চেক-ইন</h1>
+    <span style="font-size: 12px; font-weight: 600; color: #006699; border: 1px solid #006699; border-radius: 2px; padding: 1px 8px">সমন্বয়ক</span>
+  </header>
+
+  <main style="flex: 1; display: flex; flex-direction: column; gap: 16px; padding: 16px">
+
+    <section style="background: #ffffff; border: 1px solid #c8ccd1; border-radius: 2px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+      <p style="margin: 0; font-size: 14px; color: #54595d">ঢাকা উইকিমিডিয়া মিটআপ · আজ বিকাল ৩টা</p>
+      <p style="margin: 0; font-size: 15px"><span style="font-family: 'Noto Serif Bengali', Georgia, serif; font-size: 30px; font-weight: 700">{{ countBn }}</span> জন উপস্থিত, নিবন্ধিত ২৩ জনের মধ্যে</p>
+      <div role="progressbar" aria-label="উপস্থিতি" aria-valuemin="0" aria-valuemax="23" aria-valuenow="{{ count }}" style="height: 8px; background: #eaecf0; border-radius: 4px; overflow: hidden">
+        <div style="height: 8px; width: {{ barWidth }}; background: #14866d"></div>
+      </div>
+    </section>
+
+    <button class="btn btn-primary" style="min-height: 52px; font-size: 17px">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"></path><rect x="8" y="8" width="3" height="3"></rect><rect x="13" y="8" width="3" height="3"></rect><rect x="8" y="13" width="3" height="3"></rect><path d="M13 13h3v3"></path></svg>
+      নিমন্ত্রণপত্রের QR স্ক্যান করুন
+    </button>
+
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <label for="find" style="font-size: 14px; font-weight: 600">নাম বা ব্যবহারকারী নাম দিয়ে খুঁজুন</label>
+      <div style="display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 10px; background: #ffffff; border: 1px solid #a2a9b1; border-radius: 2px">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#54595d" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4 4"></path></svg>
+        <input id="find" type="search" placeholder="যেমন: Tanvir" style="flex: 1; border: 0; outline: none; font: inherit; font-size: 15px; background: transparent; color: #202122">
+      </div>
+    </div>
+
+    <div role="tablist" aria-label="তালিকা" style="display: flex; border-bottom: 1px solid #c8ccd1">
+      <button role="tab" aria-selected="true" style="flex: 1; min-height: 44px; border: 0; border-bottom: 3px solid #3366cc; background: transparent; font: inherit; font-size: 14px; font-weight: 700; color: #3366cc; cursor: pointer">সবাই (২৩)</button>
+      <button role="tab" aria-selected="false" style="flex: 1; min-height: 44px; border: 0; border-bottom: 3px solid transparent; background: transparent; font: inherit; font-size: 14px; color: #202122; cursor: pointer">বাকি ({{ leftBn }})</button>
+      <button role="tab" aria-selected="false" style="flex: 1; min-height: 44px; border: 0; border-bottom: 3px solid transparent; background: transparent; font: inherit; font-size: 14px; color: #202122; cursor: pointer">উপস্থিত ({{ countBn }})</button>
+    </div>
+
+    <ul style="list-style: none; margin: -8px 0 0; padding: 0; background: #ffffff; border: 1px solid #c8ccd1; border-top: 0">
+      <sc-for list="{{ people }}" as="item" hint-placeholder-count="8">
+        <li style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-bottom: 1px solid #eaecf0">
+          <span aria-hidden="true" style="flex: none; width: 36px; height: 36px; border-radius: 50%; background: #eaecf0; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center">{{ item.initials }}</span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 15px; font-weight: 600">{{ item.name }}</span>
+            <span style="font-size: 12px; color: #54595d">{{ item.user }}</span>
+            <sc-if value="{{ item.consentNo }}" hint-placeholder-val="{{ false }}">
+              <span style="align-self: flex-start; font-size: 12px; font-weight: 600; color: #990000; background: #fde8e8; padding: 0 6px; border-radius: 2px; display: inline-flex; align-items: center; gap: 4px">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><path d="M3 3l18 18"></path></svg>
+                ছবি তোলা যাবে না
+              </span>
+            </sc-if>
+            <sc-if value="{{ item.consentAsk }}" hint-placeholder-val="{{ false }}">
+              <span style="align-self: flex-start; font-size: 12px; font-weight: 600; color: #705000; background: #fef6e7; padding: 0 6px; border-radius: 2px">ছবির আগে জিজ্ঞেস করুন</span>
+            </sc-if>
+          </span>
+          <sc-if value="{{ item.isIn }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ item.toggle }}" aria-pressed="true" style="flex: none; min-height: 40px; padding: 0 10px; border: 1px solid #14866d; background: #e3f4ee; color: #0e5c4a; border-radius: 2px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
+              {{ item.timeText }}
+            </button>
+          </sc-if>
+          <sc-if value="{{ item.notIn }}" hint-placeholder-val="{{ true }}">
+            <button onClick="{{ item.toggle }}" aria-pressed="false" style="flex: none; min-height: 40px; padding: 0 12px; border: 1px solid #3366cc; background: #ffffff; color: #3366cc; border-radius: 2px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer">উপস্থিত</button>
+          </sc-if>
+        </li>
+      </sc-for>
+    </ul>
+    <a href="#all" style="font-size: 14px; margin-top: -6px">আরও ১৫ জন দেখুন</a>
+
+    <section style="background: #ffffff; border: 1px solid #c8ccd1; border-radius: 2px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; font-size: 15px; font-weight: 700">ফটোগ্রাফারদের জন্য</h2>
+      <p style="margin: 0; font-size: 14px; line-height: 1.6">ছবি তোলা যাবে না: <strong>৩ জন</strong> · আগে জিজ্ঞেস করতে হবে: <strong>২ জন</strong></p>
+      <a href="#photolist" class="btn" style="align-self: flex-start">তালিকা দেখুন</a>
+      <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #54595d">পরামর্শ: যাঁদের ছবি তোলা যাবে না, তাঁদের লাল ফিতার ব্যাজ দিন।</p>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 6px">
+      <a href="#walkin" class="btn">ওয়াক-ইন সদস্য যোগ করুন</a>
+      <p style="margin: 0; font-size: 13px; color: #54595d; text-align: center">শুধু সম্প্রদায়ের সদস্যদের চেক-ইন করা যায়</p>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1300}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      attended: { p1: '৩:০২', p2: '৩:০৫', p3: '২:৪০', p6: '৩:১১' }
+    };
+  }
+  renderVals() {
+    const digits = '০১২৩৪৫৬৭৮৯';
+    const bn = (n) => String(n).replace(/[0-9]/g, (d) => digits[Number(d)]);
+    const base = [
+      { id: 'p1', name: 'রাফিয়া সুলতানা', user: 'Rafiya S.', initials: 'রা', consent: 'ask' },
+      { id: 'p2', name: 'তানভীর আহমেদ', user: 'Tanvir.bd', initials: 'তা', consent: 'ok' },
+      { id: 'p3', name: 'নুসরাত জাহান', user: 'Nusrat J', initials: 'নু', consent: 'ok' },
+      { id: 'p4', name: 'প্রিয়াঙ্কা চাকমা', user: 'Priyanka Chakma', initials: 'প্রি', consent: 'no' },
+      { id: 'p5', name: 'সাকিব হাসান', user: 'Sakib.hasan', initials: 'সা', consent: 'ok' },
+      { id: 'p6', name: 'মৌমিতা দাস', user: 'Moumita Das', initials: 'মৌ', consent: 'no' },
+      { id: 'p7', name: 'আরিফ রহমান', user: 'Arif Rahman BD', initials: 'আ', consent: 'ok' },
+      { id: 'p8', name: 'জুবায়ের হোসেন', user: 'Zubair.H', initials: 'জু', consent: 'ask' }
+    ];
+    const attended = this.state.attended;
+    const people = base.map((p) => {
+      const t = attended[p.id];
+      return {
+        id: p.id,
+        name: p.name,
+        user: 'User:' + p.user,
+        initials: p.initials,
+        consentNo: p.consent === 'no',
+        consentAsk: p.consent === 'ask',
+        isIn: Boolean(t),
+        notIn: !t,
+        timeText: t ? t : '',
+        toggle: () => {
+          const next = Object.assign({}, this.state.attended);
+          if (next[p.id]) { delete next[p.id]; } else { next[p.id] = 'এইমাত্র'; }
+          this.setState({ attended: next });
+        }
+      };
+    });
+    const shownIn = people.filter((p) => p.isIn).length;
+    const count = 10 + shownIn;
+    return {
+      people: people,
+      count: count,
+      countBn: bn(count),
+      leftBn: bn(23 - count),
+      barWidth: Math.round((count / 23) * 100) + '%'
+    };
+  }
+}
+</script>
+</body>
+</html>

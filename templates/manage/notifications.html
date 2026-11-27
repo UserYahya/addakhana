@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}বার্তা{% endblock %}
+{% block content %}
+<div class="ak-stack">
+  <h1 class="ak-h1">সুপার অ্যাডমিন</h1>
+  {% include "manage/_nav.html" %}
+  <div class="ak-card ak-card--flush ak-table-wrap">
+    <table class="ak-table">
+      <thead><tr><th>সময়</th><th>ধরন</th><th>আয়োজন</th><th>চ্যানেল</th><th>অবস্থা</th><th>পৌঁছানো</th><th></th></tr></thead>
+      <tbody>{% for n in page %}{% with c=n.counts %}<tr>
+        <td class="ak-xsmall" style="white-space:nowrap">{{ n.created_at|date:"Y-m-d H:i" }}</td><td class="ak-mono ak-xsmall">{{ n.kind }}</td><td class="ak-small">{{ n.event.title|default:"—" }}</td>
+        <td class="ak-xsmall">{% if n.send_email %}ইমেইল {% endif %}{% if n.send_sms %}SMS{% endif %}</td>
+        <td><span class="ak-chip {% if n.status == 'done' %}ak-chip--ok{% elif n.status == 'failed' %}ak-chip--never{% else %}ak-chip--warn{% endif %}">{{ n.get_status_display }}</span>{% if n.error %}<br><span class="ak-xsmall">{{ n.error }}</span>{% endif %}</td>
+        <td class="ak-xsmall">{% for ch, st in c.items %}{{ ch }}: {% for k, v in st.items %}{{ k }} {{ v }} {% endfor %}<br>{% endfor %}</td>
+        <td>{% if n.status == 'failed' or n.status == 'done' %}<form method="post" action="{% url 'manage:retry_notification' n.pk %}" class="ak-inline-form">{% csrf_token %}<button class="cdx-button cdx-button--size-small" type="submit">ব্যর্থগুলো আবার</button></form>{% endif %}</td>
+      </tr>{% endwith %}{% empty %}<tr><td colspan="7" class="ak-empty">কিছু নেই।</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  {% include "manage/_pager.html" %}
+</div>
+{% endblock %}

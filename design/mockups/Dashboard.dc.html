@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>আড্ডাখানা · সদস্যের ড্যাশবোর্ড</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&amp;family=Noto+Serif+Bengali:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3366cc}a:hover{color:#2a4b8d}
+.kantha{height:10px;background-image:repeating-linear-gradient(90deg,#990000 0 9px,transparent 9px 15px),repeating-linear-gradient(90deg,#339966 0 9px,transparent 9px 15px),repeating-linear-gradient(90deg,#006699 0 9px,transparent 9px 15px);background-size:100% 2px,100% 2px,100% 2px;background-position:0 0,6px 4px,3px 8px;background-repeat:repeat-x}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;box-sizing:border-box;border-radius:2px;font:inherit;font-weight:700;font-size:16px;text-decoration:none;cursor:pointer;border:1px solid #a2a9b1;background:#f8f9fa;color:#202122}
+.btn:hover{background:#ffffff;color:#202122}
+.btn-primary{background:#3366cc;border-color:#3366cc;color:#ffffff}
+.btn-primary:hover{background:#2a4b8d;border-color:#2a4b8d;color:#ffffff}
+.btn-quiet{background:transparent;border-color:transparent;color:#202122}
+.btn-quiet:hover{background:#eaecf0;color:#202122}
+.ttl{color:#202122;text-decoration:none}.ttl:hover{color:#3366cc;text-decoration:underline}
+</style>
+</helmet>
+<div style="width: 390px; height: 1600px; box-sizing: border-box; background: #f8f9fa; color: #202122; font-family: 'Noto Sans Bengali', system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+
+  <header style="height: 56px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0 16px; background: #ffffff; border-bottom: 1px solid #eaecf0">
+    <span style="font-family: 'Noto Serif Bengali', Georgia, serif; font-size: 22px; font-weight: 700">আড্ডাখানা</span>
+    <div style="display: flex; align-items: center; gap: 4px">
+      <button aria-label="বিজ্ঞপ্তি" style="width: 44px; height: 44px; border: 0; background: transparent; border-radius: 2px; color: #202122; display: flex; align-items: center; justify-content: center; cursor: pointer">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg>
+      </button>
+      <a href="#profile" aria-label="প্রোফাইল" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; text-decoration: none">
+        <span style="width: 32px; height: 32px; border-radius: 50%; background: #006699; color: #ffffff; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center">রা</span>
+      </a>
+    </div>
+  </header>
+
+  <main style="flex: 1; display: flex; flex-direction: column; gap: 28px; padding: 20px 16px 24px">
+
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <h1 style="margin: 0; font-family: 'Noto Serif Bengali', Georgia, serif; font-size: 26px; font-weight: 600">স্বাগতম, রাফিয়া</h1>
+      <p style="margin: 0; font-size: 14px; color: #54595d">আপনি ঢাকা উইকিমিডিয়া সম্প্রদায়ের সদস্য</p>
+    </div>
+
+    <section style="display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px">আপনার জন্য আমন্ত্রণ <span style="font-size: 13px; font-weight: 600; background: #990000; color: #ffffff; border-radius: 10px; padding: 0 8px">২</span></h2>
+
+      <article style="background: #ffffff; border: 1px solid #c8ccd1; border-radius: 2px; display: flex; flex-direction: column">
+        <div class="kantha" style="margin: 10px 12px 0" aria-hidden="true"></div>
+        <div style="display: flex; gap: 14px; padding: 12px 14px 14px">
+          <div style="flex: none; width: 58px; padding: 6px 0; text-align: center; background: #fbf7ef; border: 1px solid #e3d9c6; border-radius: 2px; display: flex; flex-direction: column; align-self: flex-start">
+            <span style="font-size: 12px; color: #54595d">শনি</span>
+            <span style="font-family: 'Noto Serif Bengali', Georgia, serif; font-size: 28px; font-weight: 700; line-height: 1.2">১২</span>
+            <span style="font-size: 12px; color: #54595d">ডিসে</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+            <span style="font-size: 12px; color: #54595d">ঢাকা · মিটআপ</span>
+            <a href="Event.dc.html" class="ttl" style="font-family: 'Noto Serif Bengali', Georgia, serif; font-size: 18px; font-weight: 600; line-height: 1.45">ঢাকা উইকিমিডিয়া মিটআপ, ডিসেম্বর ২০২৬</a>
+            <span style="font-size: 14px; display: flex; align-items: center; gap: 6px">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#54595d" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+              বিকাল ৩টা – সন্ধ্যা ৬টা
+            </span>
+            <span style="font-size: 14px; color: #2a4b8d; display: flex; align-items: center; gap: 6px">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="1"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+              স্থান জানানো হবে নিবন্ধনের পর
+            </span>
+            <span style="font-size: 13px; color: #54595d">২৩ জন আসছেন · ৭টি আসন বাকি</span>
+          </div>
+        </div>
+        <div style="display: flex; gap: 8px; padding: 12px 14px; border-top: 1px solid #eaecf0">
+          <a href="Register.dc.html" class="btn btn-primary" style="flex: 1">আসছি</a>
+          <button class="btn btn-quiet" style="flex: 1">এবার পারছি না</button>
+        </div>
+      </article>
+
+      <article style="background: #ffffff; border: 1px solid #c8ccd1; border-radius: 2px; display: flex; flex-direction: column">
+        <div class="kantha" style="margin: 10px 12px 0" aria-hidden="true"></div>
+        <div style="display: flex; gap: 14px; padding: 12px 14px 14px">
+          <div style="flex: none; width: 58px; padding: 6px 0; text-align: center; background: #fbf7ef; border: 1px solid #e3d9c6; border-radius: 2px; display: flex; flex-direction: column; align-self: flex-start">
+            <span style="font-size: 12px; color: #54595d">শনি</span>
+            <span style="font-family: 'Noto Serif Bengali', Georgia, serif; font-size: 28px; font-weight: 700; line-height: 1.2">১৯</span>
+            <span style="font-size: 12px; color: #54595d">ডিসে</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+            <span style="font-size: 12px; color: #54595d">ঢাকা ও গাজীপুর · ফটোওয়াক</span>
+            <a href="#photowalk" class="ttl" style="font-family: 'Noto Serif Bengali', Georgia, serif; font-size: 18px; font-weight: 600; line-height: 1.45">ফটোওয়াক: পুরান ঢাকার স্থাপত্য</a>
+            <span style="font-size: 14px; display: flex; align-items: center; gap: 6px">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#54595d" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+              সকাল ৮টা – ১১টা
+            </span>
+            <span style="font-size: 13px; color: #54595d">আয়োজক: তানভীর আহমেদ (সদস্যের প্রস্তাব, সমন্বয়ক অনুমোদিত)</span>
+            <span style="font-size: 13px; color: #54595d">৯ জন আসছেন · ৬টি আসন বাকি</span>
+          </div>
+        </div>
+        <div style="display: flex; gap: 8px; padding: 12px 14px; border-top: 1px solid #eaecf0">
+          <button class="btn btn-primary" style="flex: 1">আসছি</button>
+          <button class="btn btn-quiet" style="flex: 1">এবার পারছি না</button>
+        </div>
+      </article>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 17px; font-weight: 700">আমার নিবন্ধন</h2>
+      <article style="background: #ffffff; border: 1px solid #c8ccd1; border-radius: 2px; padding: 14px; display: flex; gap: 14px">
+        <div style="flex: none; width: 58px; padding: 6px 0; text-align: center; border: 1px solid #c8ccd1; border-radius: 2px; display: flex; flex-direction: column; align-self: flex-start">
+          <span style="font-size: 12px; color: #54595d">বৃহ</span>
+          <span style="font-family: 'Noto Serif Bengali', Georgia, serif; font-size: 24px; font-weight: 700; line-height: 1.25">৩</span>
+          <span style="font-size: 12px; color: #54595d">ডিসে</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+          <span style="font-size: 15px; font-weight: 600; line-height: 1.5">উইকিসংকলন প্রুফরিডিং আড্ডা</span>
+          <span style="font-size: 13px; color: #54595d">রাত ৮টা – ৯টা · অনলাইন · লিংক পাবেন শুরুর ১ ঘণ্টা আগে</span>
+          <span style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+            <span style="font-size: 13px; font-weight: 600; color: #14866d; display: inline-flex; align-items: center; gap: 4px">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
+              নিবন্ধিত
+            </span>
+            <a href="#ticket" style="font-size: 13px">নিমন্ত্রণপত্র দেখুন</a>
+          </span>
+        </div>
+      </article>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <h2 style="margin: 0; font-size: 17px; font-weight: 700">আমার অংশগ্রহণ</h2>
+        <p style="margin: 0; font-size: 13px; color: #54595d">এ বছর ৬টি আয়োজনে উপস্থিত ছিলেন</p>
+      </div>
+      <ul style="list-style: none; margin: 0; padding: 0; background: #ffffff; border: 1px solid #c8ccd1; border-radius: 2px">
+        <li style="padding: 12px 14px; border-bottom: 1px solid #eaecf0; display: flex; justify-content: space-between; gap: 12px; align-items: center">
+          <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">ঢাকা উইকিমিডিয়া মিটআপ, অক্টোবর ২০২৬</span><span style="font-size: 13px; color: #54595d">৪ অক্টোবর · উপস্থিত</span></span>
+          <a href="#wiki" style="font-size: 13px; white-space: nowrap">উইকি পাতা</a>
+        </li>
+        <li style="padding: 12px 14px; border-bottom: 1px solid #eaecf0; display: flex; justify-content: space-between; gap: 12px; align-items: center">
+          <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">উইকিমিডিয়া কমন্স কর্মশালা</span><span style="font-size: 13px; color: #54595d">২০ সেপ্টেম্বর · উপস্থিত</span></span>
+          <a href="#wiki" style="font-size: 13px; white-space: nowrap">উইকি পাতা</a>
+        </li>
+        <li style="padding: 12px 14px; display: flex; justify-content: space-between; gap: 12px; align-items: center">
+          <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">ঢাকা উইকিমিডিয়া মিটআপ, আগস্ট ২০২৬</span><span style="font-size: 13px; color: #54595d">২২ আগস্ট · উপস্থিত</span></span>
+          <a href="#wiki" style="font-size: 13px; white-space: nowrap">উইকি পাতা</a>
+        </li>
+      </ul>
+      <a href="#history" style="font-size: 14px">সব দেখুন (৬)</a>
+    </section>
+
+    <section style="background: #fbf7ef; border: 1px solid #e3d9c6; border-radius: 2px; padding: 18px 16px; display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-family: 'Noto Serif Bengali', Georgia, serif; font-size: 19px; font-weight: 600">নিজেই একটা আড্ডা আয়োজন করতে চান?</h2>
+      <p style="margin: 0; font-size: 14px; line-height: 1.65; color: #54595d">প্রস্তাব দিন। সমন্বয়কেরা দেখে অনুমোদন দিলে সদস্যরা আমন্ত্রণ পাবেন, আর আপনি হবেন আয়োজনের হোস্ট।</p>
+      <a href="#propose" class="btn" style="align-self: flex-start">আয়োজনের প্রস্তাব দিন</a>
+    </section>
+
+    <section style="background: #ffffff; border: 1px solid #c8ccd1; border-radius: 2px; display: flex; flex-direction: column">
+      <h2 style="margin: 0; padding: 12px 14px; font-size: 15px; font-weight: 700; border-bottom: 1px solid #eaecf0">আমার প্রোফাইল</h2>
+      <dl style="margin: 0; padding: 4px 14px 10px; display: grid; grid-template-columns: 96px minmax(0, 1fr); row-gap: 8px; column-gap: 12px; font-size: 14px">
+        <dt style="color: #54595d; padding-top: 6px">ইমেইল</dt>
+        <dd style="margin: 0; padding-top: 6px">rafiya@example.org<br><span style="font-size: 12px; color: #54595d">উইকি অ্যাকাউন্ট থেকে · <a href="#email">বদলান</a></span></dd>
+        <dt style="color: #54595d">ফোন</dt>
+        <dd style="margin: 0">যোগ করা হয়নি · <a href="#phone">যোগ করুন</a></dd>
+        <dt style="color: #54595d">ছবির সম্মতি</dt>
+        <dd style="margin: 0">ছবির আগে জিজ্ঞেস করুন · <a href="#consent">বদলান</a></dd>
+      </dl>
+    </section>
+
+  </main>
+
+  <footer style="padding: 14px 16px 20px; font-size: 12px; line-height: 1.8; color: #54595d; border-top: 1px solid #eaecf0; background: #ffffff">
+    উইকিমিডিয়া বাংলাদেশ পরিচালিত · <a href="#privacy">গোপনীয়তা নীতি</a> · <a href="#conduct">আচরণবিধি</a>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1600}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

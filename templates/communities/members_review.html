@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}যাচাইয়ের ফল{% endblock %}
+{% block content %}
+<div class="ak-stack">
+  <p class="ak-crumbs"><a href="{% url 'communities:detail' community.slug %}">{{ community.name }}</a> › সদস্য যোগ করুন</p>
+  <h1 class="ak-h1 ak-h1--rule">যাচাইয়ের ফল</h1>
+  {% if source != "manual" %}<p class="ak-p ak-small ak-muted">উৎস: {{ source }}</p>{% endif %}
+  <form method="post" action="{% url 'communities:members_add' community.slug %}" class="ak-stack">{% csrf_token %}
+    <input type="hidden" name="step" value="confirm">
+    <div class="ak-card ak-card--flush ak-table-wrap">
+      <table class="ak-table">
+        <thead><tr><th>যুক্ত করুন</th><th>অ্যাকাউন্ট</th><th>সম্পাদনা</th><th>অ্যাকাউন্ট খোলা</th><th>সতর্কতা</th></tr></thead>
+        <tbody>
+        {% for c in checks %}
+          <tr>
+            <td>{% if c.ok and not c.already_member %}
+              <div class="cdx-checkbox"><div class="cdx-checkbox__wrapper"><input id="u{{ forloop.counter }}" class="cdx-checkbox__input" type="checkbox" name="username" value="{{ c.username }}"{% if not c.flags %} checked{% endif %}><span class="cdx-checkbox__icon"></span><div class="cdx-checkbox__label cdx-label"><label for="u{{ forloop.counter }}" class="cdx-label__label"><span class="cdx-label__label__text"><span class="ak-hidden">{{ c.username }}</span></span></label></div></div></div>
+              {% elif c.already_member %}<span class="ak-chip ak-chip--ok">ইতিমধ্যে সদস্য</span>{% else %}—{% endif %}</td>
+            <td><span class="ak-person__name">{{ c.username|default:c.query }}</span>{% if c.home %}<br><span class="ak-person__user">মূল উইকি: {{ c.home }}</span>{% endif %}</td>
+            <td>{{ c.editcount|default:"—"|bn_num }}</td>
+            <td class="ak-small">{% if c.registration %}{{ c.registration|bn_date_plain }}{% else %}—{% endif %}</td>
+            <td>{% for f in c.flags %}<span class="ak-chip {% if f == 'locked' or f == 'missing' %}ak-chip--never{% else %}ak-chip--warn{% endif %}">{{ flag_labels|get_item:f }}</span> {% empty %}<span class="ak-muted ak-small">নেই</span>{% endfor %}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="ak-p ak-small ak-muted">যেসব অ্যাকাউন্টে সতর্কতা আছে সেগুলোতে টিক দেওয়া নেই। চিনলে টিক দিয়ে যোগ করুন।</p>
+    <div class="ak-row"><button class="cdx-button cdx-button--action-progressive cdx-button--weight-primary" type="submit">টিক দেওয়াদের যোগ করুন</button>
+    <a class="cdx-button cdx-button--fake-button cdx-button--fake-button--enabled cdx-button--weight-quiet" href="{% url 'communities:members_add' community.slug %}">ফিরে যান</a></div>
+  </form>
+</div>
+{% endblock %}

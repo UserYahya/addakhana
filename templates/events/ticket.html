@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}নিমন্ত্রণপত্র{% endblock %}
+{% block main_class %}ak-main--narrow{% endblock %}
+{% block content %}
+<div class="ak-stack" style="max-width:420px">
+  <p class="ak-crumbs"><a href="{{ event.get_absolute_url }}">{{ event.title }}</a> › নিমন্ত্রণপত্র</p>
+  {% if not confirmed %}
+  <div class="cdx-message cdx-message--block cdx-message--warning"><span class="cdx-message__icon"></span><div class="cdx-message__content">{{ reg.get_status_display }}। আসন নিশ্চিত হলে এখানে নিমন্ত্রণপত্র দেখতে পাবেন।</div></div>
+  {% else %}
+  <article class="ak-ticket" aria-label="নিমন্ত্রণপত্র">
+    <div class="ak-ticket__face">
+      <span class="ak-ticket__label">নিমন্ত্রণপত্র</span>
+      <p class="ak-p ak-small ak-muted">{{ event.community.name }}<br>সানন্দে আমন্ত্রণ জানাচ্ছে</p>
+      <div class="ak-stack" style="gap:0"><span class="ak-ticket__name">{{ user.name }}</span><span class="ak-xsmall ak-muted">User:{{ user.username }}</span></div>
+      <div class="ak-kantha" style="width:96px" aria-hidden="true"></div>
+      <span class="ak-serif" style="font-size:1.125rem;font-weight:600;line-height:1.5">{{ event.title }}</span>
+      <dl>
+        <dt>কবে</dt><dd>{{ event.start_at|bn_date }}</dd>
+        <dt>কখন</dt><dd>{% time_range event.start_at event.end_at %}</dd>
+        {% if event.is_offline %}<dt>কোথায়</dt><dd>{% if show_venue %}{{ event.venue_display }}{% if event.address %}<br><span class="ak-xsmall">{{ event.address|linebreaksbr }}</span>{% endif %}{% else %}নিবন্ধন করলে দেখতে পাবেন{% endif %}</dd>{% endif %}
+        {% if event.mode != 'অফলাইন' %}<dt>অনলাইন</dt><dd>{{ event.online_details|urlize|linebreaksbr|default:"শিগগির জানানো হবে" }}</dd>{% endif %}
+        {% if chief %}<dt>যোগাযোগ</dt><dd>{{ chief.name }}</dd>{% endif %}
+      </dl>
+    </div>
+    <div class="ak-perforation" aria-hidden="true"><span></span><span></span></div>
+    <div class="ak-ticket__stub">
+      <div class="ak-qr" role="img" aria-label="ঢোকার QR কোড">{{ qr|safe }}</div>
+      <div class="ak-stack ak-stack--sm" style="gap:6px">
+        <span style="font-weight:700">ঢোকার সময় এটা দেখান</span>
+        <span class="ak-mono" style="letter-spacing:.04em">{{ reg.ticket_label }}</span>
+        {% if site.feature_photo_consent and reg.photo_consent %}<span class="ak-xsmall ak-muted">ছবি: {% if reg.photo_consent == 'no' %}তোলা যাবে না{% elif reg.photo_consent == 'ask' %}আগে জিজ্ঞেস করুন{% else %}তোলা যাবে{% endif %}</span>{% endif %}
+      </div>
+    </div>
+  </article>
+  {% endif %}
+  <div class="ak-row">
+    <a class="cdx-button cdx-button--fake-button cdx-button--fake-button--enabled" href="{% url 'events:ics' event.slug %}">{% icon 'cdxIconCalendar' 16 %} ক্যালেন্ডারে রাখুন</a>
+  </div>
+  {% if event.registration_open %}<form method="post" action="{% url 'events:unregister' event.slug %}">{% csrf_token %}<button class="cdx-button cdx-button--weight-quiet cdx-button--action-destructive" type="submit">নিবন্ধন বাতিল করুন</button></form>{% endif %}
+</div>
+{% endblock %}

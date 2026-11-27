@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}আচরণবিধি{% endblock %}
+{% block main_class %}ak-main--narrow{% endblock %}
+{% block content %}
+<article class="ak-stack">
+  <h1 class="ak-h1 ak-h1--rule">আচরণবিধি</h1>
+  <p class="ak-p">আড্ডাখানার সব আয়োজনে নিচের নীতিগুলো প্রযোজ্য:</p>
+  <ul class="ak-list">
+    <li><a href="https://foundation.wikimedia.org/wiki/Policy:Universal_Code_of_Conduct">উইকিমিডিয়ার সর্বজনীন আচরণবিধি (UCoC)</a></li>
+    <li><a href="https://foundation.wikimedia.org/wiki/Policy:Friendly_space_policy">ফ্রেন্ডলি স্পেস পলিসি</a></li>
+    <li><a href="https://bd.wikimedia.org/wiki/আঞ্চলিক_সম্প্রদায়সমূহ/নির্দেশিকা">আঞ্চলিক সম্প্রদায়ের নির্দেশিকা ও আচরণবিধি</a></li>
+  </ul>
+  <p class="ak-p">কোনো আয়োজনে অস্বস্তিকর বা অনিরাপদ কিছু ঘটলে <a href="{% url 'core:report' %}">গোপনে জানান</a>। বার্তাটা যাবে উইকিমিডিয়া বাংলাদেশের নিরাপত্তা দেখভালকারীর কাছে, আয়োজকের কাছে নয়।</p>
+</article>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}সভার নোট · {{ event.title }}{% endblock %}
+{% block main_class %}ak-main--narrow{% endblock %}
+{% block content %}
+<div class="ak-stack">
+  <p class="ak-crumbs"><a href="{{ event.get_absolute_url }}">{{ event.title }}</a> › {{ site.notes_heading }}</p>
+  <h1 class="ak-h1 ak-h1--rule">{{ site.notes_heading }}</h1>
+  <form method="post" class="ak-form ak-card">{% csrf_token %}
+    {% include "includes/field.html" with field=form.body %}
+    <div class="ak-row"><button class="cdx-button cdx-button--action-progressive cdx-button--weight-primary" type="submit">সেভ করুন</button>
+    {% if event.wiki_created %}<a class="cdx-button cdx-button--fake-button cdx-button--fake-button--enabled" href="{% url 'wikisync:review' event.slug %}">উইকিতে দিতে দেখুন</a>{% endif %}</div>
+  </form>
+  {% if history %}
+  <section class="ak-stack ak-stack--sm">
+    <h2 class="ak-h3">সংস্করণ</h2>
+    <ul class="ak-rows ak-card ak-card--flush">{% for n in history %}<li><span class="ak-small">{{ n.author.name }}</span><span class="ak-xsmall ak-muted">{{ n.created_at|bn_date_short }}, {{ n.created_at|bn_time }}</span></li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-11-27T20:10:00Z"},
+  "title": "Addakhana mockups",
+  "launch": {"view": "canvas"},
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {"x": 0, "y": 0, "w": 390, "h": 844, "title": "১ · প্রবেশ (Login)", "is_interactive": true},
+    "Dashboard.dc.html": {"x": 470, "y": 0, "w": 390, "h": 1600, "title": "২ · সদস্যের ড্যাশবোর্ড", "is_interactive": true},
+    "Event.dc.html": {"x": 940, "y": 0, "w": 390, "h": 1640, "title": "৩ · আয়োজনের পাতা", "is_interactive": true},
+    "Register.dc.html": {"x": 1410, "y": 0, "w": 390, "h": 844, "title": "৪ · এক ক্লিকে নিবন্ধন", "is_interactive": true},
+    "Invitation.dc.html": {"x": 1880, "y": 0, "w": 390, "h": 1120, "title": "৫ · নিমন্ত্রণপত্র", "is_interactive": true},
+    "CheckIn.dc.html": {"x": 2350, "y": 0, "w": 390, "h": 1300, "title": "৬ · চেক-ইন (সমন্বয়ক)", "is_interactive": true},
+    "EventForm.dc.html": {"x": 0, "y": 2060, "w": 1280, "h": 1160, "title": "৭ · নতুন আয়োজন: সময় ও স্থান", "expand": "fill"},
+    "ProposalReview.dc.html": {"x": 1360, "y": 2060, "w": 1280, "h": 1180, "title": "৮ · সদস্যের প্রস্তাব পর্যালোচনা", "expand": "fill"},
+    "WikiPublish.dc.html": {"x": 2720, "y": 2060, "w": 1280, "h": 1260, "title": "৯ · উইকি হালনাগাদ পর্যালোচনা", "expand": "fill"}
+  },
+  "order": [
+    "Main.dc.html",
+    "Dashboard.dc.html",
+    "Event.dc.html",
+    "Register.dc.html",
+    "Invitation.dc.html",
+    "CheckIn.dc.html",
+    "EventForm.dc.html",
+    "ProposalReview.dc.html",
+    "WikiPublish.dc.html"
+  ],
+  "notes": {
+    "rowMembers": {"x": 0, "y": -300, "text": "সদস্যের পর্দা · মোবাইল", "kind": "title1", "maxW": 2740},
+    "rowCoords": {"x": 0, "y": 1760, "text": "সমন্বয়কের পর্দা · ডেস্কটপ", "kind": "title1", "maxW": 4000}
+  },
+  "designSystems": []
+}

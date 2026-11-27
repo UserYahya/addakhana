@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}প্রকাশ: {{ event.title }}{% endblock %}
+{% block main_class %}ak-main--narrow{% endblock %}
+{% block content %}
+<div class="ak-stack">
+  <p class="ak-crumbs"><a href="{{ event.get_absolute_url }}">{{ event.title }}</a> › প্রকাশ</p>
+  <h1 class="ak-h1 ak-h1--rule">প্রকাশ করুন</h1>
+  <div class="ak-card ak-stack ak-stack--sm">
+    <p class="ak-p ak-serif" style="font-size:1.125rem;font-weight:600">{{ event.title }}</p>
+    <p class="ak-p ak-small">{{ event.start_at|bn_date }} · {% time_range event.start_at event.end_at %}</p>
+    <p class="ak-p ak-small ak-muted">{{ event.venue_display|default:"স্থান দেওয়া হয়নি" }}</p>
+  </div>
+  {% if missing %}
+  <div class="cdx-message cdx-message--block cdx-message--error"><span class="cdx-message__icon"></span><div class="cdx-message__content">প্রকাশের আগে এগুলো দরকার: {{ missing|join:", " }}। <a href="{% url 'events:edit' event.slug %}">সম্পাদনা করুন</a></div></div>
+  {% endif %}
+  <form method="post" class="ak-form ak-card">{% csrf_token %}
+    <h2 class="ak-h3">সদস্যদের জানান</h2>
+    <p class="ak-p ak-small ak-muted">আয়োজক সম্প্রদায়গুলোর {{ recipients|bn }} জন সদস্য আমন্ত্রণ পাবেন (যাঁরা নতুন আয়োজনের খবর চান)। প্রত্যেকের কাছে এক ক্লিকে নিবন্ধনের নিজস্ব লিংক যাবে।</p>
+    {% include "includes/field.html" with field=form.notify_email %}
+    {% if form.notify_sms %}
+      {% include "includes/field.html" with field=form.notify_sms %}
+      {% if estimate %}<p class="ak-p ak-xsmall ak-muted">ফোন নম্বর আছে {{ estimate.with_phone|bn }} জনের · আনুমানিক {{ estimate.segments|bn }} সেগমেন্ট · খরচ প্রায় ৳{{ estimate.cost|bn }} · এ মাসে কোটা বাকি {{ estimate.remaining|bn }}{% if estimate.sample %}<br>নমুনা: “{{ estimate.sample }}”{% endif %}</p>{% endif %}
+    {% endif %}
+    <p class="ak-p ak-xsmall ak-muted">প্রকাশের পর উইকি পাতার প্রস্তাবিত লেখা দেখাবে; আপনি দেখে নিয়ে প্রকাশ করবেন।</p>
+    <div><button class="cdx-button cdx-button--action-progressive cdx-button--weight-primary cdx-button--size-large" type="submit"{% if missing %} disabled{% endif %}>প্রকাশ করুন</button></div>
+  </form>
+</div>
+{% endblock %}

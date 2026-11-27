@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}আয়োজনগুলো{% endblock %}
+{% block content %}
+<div class="ak-stack ak-stack--lg">
+  <div class="ak-row ak-row--between">
+    <h1 class="ak-h1">আয়োজনগুলো</h1>
+    <a class="cdx-button cdx-button--fake-button cdx-button--fake-button--enabled cdx-button--action-progressive cdx-button--weight-primary" href="{% url 'events:create' %}">{% icon 'cdxIconAdd' 16 %} নতুন আয়োজন</a>
+  </div>
+  <p class="ak-p ak-small ak-muted">{% for c in communities %}<a href="{% url 'communities:detail' c.slug %}">{{ c.name }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+
+  {% if proposals %}
+  <section class="ak-stack ak-stack--sm">
+    <h2 class="ak-h2">সদস্যদের প্রস্তাব <span class="ak-badge">{{ proposals|length|bn }}</span></h2>
+    <ul class="ak-rows ak-card ak-card--flush">{% for e in proposals %}<li><span class="ak-stack" style="gap:0"><a href="{% url 'events:review' e.slug %}" style="font-weight:600">{{ e.title }}</a><span class="ak-xsmall ak-muted">{{ e.proposed_by.name }} · {{ e.start_at|bn_date_short }} · {{ e.community.short_name }}</span></span><a class="cdx-button cdx-button--fake-button cdx-button--fake-button--enabled" href="{% url 'events:review' e.slug %}">দেখুন</a></li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+
+  {% if change_requests %}
+  <section class="ak-stack ak-stack--sm">
+    <h2 class="ak-h2">হোস্টরা যা বদলাতে চান</h2>
+    <ul class="ak-rows ak-card ak-card--flush">{% for cr in change_requests %}<li><span>{{ cr.event.title }} · {{ cr.requested_by.name }}</span><a href="{% url 'events:change_request_decide' cr.event.slug cr.pk %}">দেখুন</a></li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+
+  {% if wiki_pending %}
+  <section class="ak-stack ak-stack--sm">
+    <h2 class="ak-h2">উইকি পাতা এখনো বাকি</h2>
+    <ul class="ak-rows ak-card ak-card--flush">{% for e in wiki_pending %}<li><span class="ak-stack" style="gap:0"><a href="{{ e.get_absolute_url }}" style="font-weight:600">{{ e.title }}</a><span class="ak-xsmall ak-muted">{{ e.start_at|bn_date_short }} · {{ e.registrations.count|bn }} নিবন্ধন</span></span><a class="cdx-button cdx-button--fake-button cdx-button--fake-button--enabled cdx-button--action-progressive" href="{% url 'wikisync:review' e.slug %}">দেখে উইকিতে দিন</a></li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+
+  <section class="ak-stack ak-stack--sm">
+    <h2 class="ak-h2">সামনের ও চলতি আয়োজন</h2>
+    {% for e in upcoming %}{% include "includes/event_card.html" with event=e %}{% empty %}<p class="ak-p ak-muted">সামনে কোনো আয়োজন নেই।</p>{% endfor %}
+  </section>
+
+  {% if drafts %}
+  <section class="ak-stack ak-stack--sm">
+    <h2 class="ak-h2">খসড়া</h2>
+    <ul class="ak-rows ak-card ak-card--flush">{% for e in drafts %}<li><span class="ak-stack" style="gap:0"><a href="{{ e.get_absolute_url }}" style="font-weight:600">{{ e.title }}</a><span class="ak-xsmall ak-muted">{{ e.start_at|bn_date_short }}{% if e.proposed_by %} · প্রস্তাবক {{ e.proposed_by.name }}{% endif %}</span></span><a href="{% url 'events:edit' e.slug %}">সম্পাদনা</a></li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+
+  {% if past %}
+  <section class="ak-stack ak-stack--sm">
+    <h2 class="ak-h2">আগের আয়োজন</h2>
+    <ul class="ak-rows ak-card ak-card--flush">{% for e in past %}<li><a href="{{ e.get_absolute_url }}">{{ e.title }}</a><span class="ak-chip">{{ e.get_status_display }}</span></li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

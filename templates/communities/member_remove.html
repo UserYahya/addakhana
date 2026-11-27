@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}সদস্য বাদ দিন{% endblock %}
+{% block main_class %}ak-main--narrow{% endblock %}
+{% block content %}
+<div class="ak-card ak-stack">
+  <h1 class="ak-h1">{{ member.name }}-কে বাদ দেবেন?</h1>
+  <p class="ak-p">{{ community.name }}-এর আয়োজন আর দেখতে পাবেন না, আর ভবিষ্যতের আয়োজনে তাঁর নিবন্ধন বাতিল হবে। আগের উপস্থিতির ইতিহাস থাকবে।</p>
+  <form method="post" class="ak-row">{% csrf_token %}
+    <button class="cdx-button cdx-button--action-destructive cdx-button--weight-primary" type="submit">বাদ দিন</button>
+    <a class="cdx-button cdx-button--fake-button cdx-button--fake-button--enabled cdx-button--weight-quiet" href="{% url 'communities:detail' community.slug %}">থাক</a>
+  </form>
+</div>
+{% endblock %}

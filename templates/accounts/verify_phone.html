@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}মোবাইল নম্বর নিশ্চিত করুন{% endblock %}
+{% block main_class %}ak-main--narrow{% endblock %}
+{% block content %}
+<div class="ak-stack">
+  <h1 class="ak-h1 ak-h1--rule">মোবাইল নম্বর নিশ্চিত করুন</h1>
+  <p class="ak-p">{{ user.masked_phone }} নম্বরে একটা ৬ অঙ্কের কোড পাঠিয়েছি।</p>
+  <form method="post" class="ak-form ak-card">{% csrf_token %}
+    {% include "includes/field.html" with field=form.code %}
+    <div class="ak-row"><button class="cdx-button cdx-button--action-progressive cdx-button--weight-primary" type="submit">নিশ্চিত করুন</button>
+    <button class="cdx-button cdx-button--weight-quiet" type="submit" name="resend" value="1" formnovalidate>নতুন কোড পাঠান</button></div>
+  </form>
+</div>
+{% endblock %}

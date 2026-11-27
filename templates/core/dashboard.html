@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}হোম{% endblock %}
+{% block content %}
+<div class="ak-layout">
+  <div class="ak-layout__main ak-stack ak-stack--lg">
+    <div class="ak-stack ak-stack--sm" style="gap:2px">
+      <h1 class="ak-h1">স্বাগতম, {{ user.name }}</h1>
+      {% if communities %}<p class="ak-p ak-small ak-muted">আপনি {% for c in communities %}{{ c.name }}{% if not forloop.last %}, {% endif %}{% endfor %}-এর সদস্য</p>{% endif %}
+    </div>
+
+    {% if hero %}
+    <section class="ak-hero" aria-labelledby="hero-title">
+      <img class="ak-hero__art" src="{% static 'img/kantha-lotus.svg' %}" alt="">
+      <div class="ak-hero__date" aria-hidden="true">
+        <span class="ak-hero__day">{{ hero.start_at|bn_day }}</span>
+        <span class="ak-hero__month">{{ hero.start_at|bn_month_short }} · {{ hero.start_at|bn_weekday_short }}</span>
+      </div>
+      <div class="ak-hero__body">
+        <span class="ak-hero__kicker"><span class="ak-countdown">{{ hero_when }}</span>{% if hero.my_reg and hero.my_reg.is_active %}আপনার পরের আড্ডা{% else %}নতুন আমন্ত্রণ{% endif %} · {{ hero.community.short_name }}</span>
+        <a class="ak-hero__title" id="hero-title" href="{{ hero.get_absolute_url }}">{{ hero.title }}</a>
+        <div class="ak-hero__meta">
+          <span>{% icon 'cdxIconClock' 16 %} {{ hero.start_at|bn_date }}, {% time_range hero.start_at hero.end_at %}</span>
+          {% if hero.mode == 'অনলাইন' %}<span class="ak-muted">অনলাইনে</span>
+          {% elif hero.my_reg and hero.my_reg.status == 'confirmed' %}<span>{% icon 'cdxIconMapPin' 16 %} {{ hero.venue_display }}</span>
+          {% elif hero.venue_registrants_only %}<span class="ak-lockline">{% icon 'cdxIconLock' 16 %} নিবন্ধন করলেই জায়গাটা দেখতে পাবেন</span>{% endif %}
+        </div>
+        <div class="ak-hero__actions">
+          {% if hero.my_reg and hero.my_reg.is_active %}
+            {% if hero.my_reg.status == 'confirmed' %}<a class="cdx-button cdx-button--fake-button cdx-button--fake-button--enabled cdx-button--action-progressive cdx-button--weight-primary cdx-button--size-large" href="{% url 'events:ticket' hero.slug %}">{% icon 'cdxIconQrCode' 18 %} নিমন্ত্রণপত্র</a>
+            {% else %}<span class="ak-chip ak-chip--warn">{{ hero.my_reg.get_status_display }}</span>{% endif %}
+            <a class="cdx-button cdx-button--fake-button cdx-button--fake-button--enabled cdx-button--weight-quiet cdx-button--size-large" href="{% url 'events:ics' hero.slug %}">{% icon 'cdxIconCalendar' 18 %} ক্যালেন্ডারে রাখুন</a>
+          {% else %}
+            <form method="post" action="{% url 'events:register' hero.slug %}">{% csrf_token %}<input type="hidden" name="publish_name" value="on"><input type="hidden" name="quick" value="1">
+              <button class="cdx-button cdx-button--action-progressive cdx-button--weight-primary cdx-button--size-large" type="submit">আসছি</button></form>
+            <form method="post" action="{% url 'events:decline' hero.slug %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
+              <button class="cdx-button cdx-button--weight-quiet cdx-button--size-large" type="submit">এবার পারছি না</button></form>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+    {% endif %}
+
+    {% if visitor %}
+    <section class="ak-card ak-card--paper ak-stack">
+      <h2 class="ak-sectionhead">আপনি এখনো কোনো সম্প্রদায়ে নেই</h2>
+      <p class="ak-p">আড্ডাখানার আয়োজন শুধু সম্প্রদায়ের সদস্যরাই দেখেন। আপনার এলাকার সম্প্রদায়ে যোগ দিতে অনুরোধ পাঠান, বা সমন্বয়কদের সঙ্গে কথা বলুন।</p>
+      {% for jr in my_join_requests %}<p class="ak-p ak-small"><span class="ak-chip ak-chip--warn">উত্তরের অপেক্ষায়</span> {{ jr.community.name }}-এ যোগ দেওয়ার অনুরোধ</p>{% endfor %}
+      <a class="cdx-button cdx-button--fake-button cdx-button--fake-button--enabled" href="{% url 'communities:list' %}" style="align-self:flex-start">সম্প্রদায়গুলো দেখুন</a>
+    </section>
+    {% endif %}
+
+    {% if invitations %}
+    <section class="ak-stack" aria-labelledby="inv">
+      <h2 class="ak-sectionhead" id="inv">আরও আমন্ত্রণ <span class="ak-badge">{{ invitations|length|bn }}</span></h2>
+      {% for event in invitations %}{% include "includes/event_card.html" with event=event invite=True %}{% endfor %}
+    </section>
+    {% elif not visitor and not hero %}
+    <section class="ak-card ak-empty">
+      <p class="ak-p">এখন নতুন কোনো আমন্ত্রণ নেই। নতুন আড্ডা হলে ইমেইলে জানিয়ে দেব।</p>
+    </section>
+    {% endif %}
+
+    {% if mine %}
+    <section class="ak-stack" aria-labelledby="mine">
+      <h2 class="ak-sectionhead" id="mine">আমার অন্য নিবন্ধন</h2>
+      {% for event in mine %}{% include "includes/event_card.html" with event=event reg=event.my_reg %}{% endfor %}
+    </section>
+    {% endif %}
+
+    {% if attended_count %}
+    <section class="ak-stack ak-stack--sm" aria-labelledby="past">
+      <div><h2 class="ak-sectionhead" id="past">যেসব আড্ডায় ছিলাম</h2>
+      <p class="ak-p ak-xsmall ak-muted">এ বছর {{ attended_this_year|bn }}টি আয়োজনে এসেছেন</p></div>
+      <ul class="ak-rows ak-card ak-card--flush">
+        {% for reg in attended %}
+        <li><span class="ak-stack" style="gap:0"><a href="{{ reg.event.get_absolute_url }}" style="color:inherit">{{ reg.event.title }}</a><span class="ak-xsmall ak-muted">{{ reg.event.start_at|bn_date_short }} · {{ reg.event.community.short_name }}</span></span>
+        {% if reg.event.wiki_created %}<a class="ak-small" href="{{ reg.event.wiki_title|wiki_url }}">উইকি পাতা</a>{% endif %}</li>
+        {% endfor %}
+      </ul>
+      <a class="ak-small" href="{% url 'events:history' %}">সব দেখুন ({{ attended_count|bn }})</a>
+    </section>
+    {% endif %}
+
+    {% if my_proposals %}
+    <section class="ak-stack ak-stack--sm">
+      <h2 class="ak-sectionhead">আমার প্রস্তাব</h2>
+      <ul class="ak-rows ak-card ak-card--flush">
+      {% for e in my_proposals %}<li><a href="{{ e.get_absolute_url }}">{{ e.title }}</a><span class="ak-chip {% if e.status == 'rejected' %}ak-chip--never{% else %}ak-chip--warn{% endif %}">{{ e.get_status_display }}</span></li>{% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+  </div>
+
+  <aside class="ak-layout__side ak-stack">
+    {% if coord_communities %}
+    <section class="ak-card ak-stack ak-stack--sm">
+      <h2 class="ak-sectionhead">সমন্বয়ক হিসেবে</h2>
+      <ul class="ak-list ak-small">
+        {% for c in coord_communities %}<li><a href="{% url 'communities:detail' c.slug %}">{{ c.name }}</a></li>{% endfor %}
+      </ul>
+      <div class="ak-row">
+        <a class="cdx-button cdx-button--fake-button cdx-button--fake-button--enabled cdx-button--action-progressive" href="{% url 'events:create' %}">{% icon 'cdxIconAdd' 16 %} নতুন আয়োজন</a>
+        <a class="cdx-button cdx-button--fake-button cdx-button--fake-button--enabled" href="{% url 'events:manage' %}">সব আয়োজন</a>
+      </div>
+      {% if nav.proposals %}<p class="ak-p ak-small"><span class="ak-badge">{{ nav.proposals|bn }}</span> প্রস্তাব আপনার সিদ্ধান্তের অপেক্ষায়</p>{% endif %}
+      {% if nav.wiki_pending %}<p class="ak-p ak-small"><span class="ak-badge">{{ nav.wiki_pending|bn }}</span> আয়োজনের উইকি পাতা এখনো বাকি</p>{% endif %}
+      {% if pending_joins %}<p class="ak-p ak-small"><span class="ak-badge">{{ pending_joins|bn }}</span> জন যোগ দিতে চান</p>{% endif %}
+    </section>
+    {% endif %}
+
+    {% if can_propose %}
+    <section class="ak-card ak-card--paper ak-stack ak-stack--sm">
+      <h2 class="ak-h2 ak-h2--plain" style="font-size:1.375rem">নিজেই একটা আড্ডা জমাতে চান?</h2>
+      <p class="ak-p ak-small ak-muted">প্রস্তাব পাঠান। সমন্বয়কেরা রাজি হলে সদস্যরা আমন্ত্রণ পাবেন, আর আপনি হবেন আড্ডার হোস্ট।</p>
+      <a class="cdx-button cdx-button--fake-button cdx-button--fake-button--enabled" href="{% url 'events:propose' %}" style="align-self:flex-start">আয়োজনের প্রস্তাব দিন</a>
+    </section>
+    {% endif %}
+
+    <section class="ak-card ak-card--flush">
+      <div class="ak-card__head"><h2 class="ak-h3" style="font-size:1rem">আমার প্রোফাইল</h2><a class="ak-small" href="{% url 'accounts:profile' %}">বদলান</a></div>
+      <dl class="ak-card__body" style="margin:0;display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px 12px;font-size:.9375rem">
+        <dt class="ak-muted">ইমেইল</dt><dd style="margin:0;word-break:break-all">{{ user.contact_email|default:"নেই" }}</dd>
+        {% if site.feature_phone %}<dt class="ak-muted">ফোন</dt><dd style="margin:0">{% if user.phone %}{{ user.masked_phone }}{% else %}দেওয়া হয়নি{% endif %}</dd>{% endif %}
+        {% if site.feature_photo_consent %}<dt class="ak-muted">ছবি তোলা</dt><dd style="margin:0">{{ user.get_photo_consent_display|default:"জানাননি" }}</dd>{% endif %}
+      </dl>
+    </section>
+  </aside>
+</div>
+{% endblock %}

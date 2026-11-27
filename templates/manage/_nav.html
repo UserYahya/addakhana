@@ -1,0 +1,10 @@
+<nav class="ak-tabs ak-card ak-card--flush" aria-label="সুপার অ্যাডমিন">
+  <a href="{% url 'manage:health' %}"{% if request.resolver_match.url_name == 'health' %} aria-current="page"{% endif %}>সিস্টেম</a>
+  <a href="{% url 'manage:settings' %}"{% if request.resolver_match.url_name == 'settings' %} aria-current="page"{% endif %}>সেটিংস</a>
+  <a href="{% url 'manage:logs' %}"{% if request.resolver_match.url_name == 'logs' %} aria-current="page"{% endif %}>টেকনিক্যাল লগ</a>
+  <a href="{% url 'manage:audit' %}"{% if request.resolver_match.url_name == 'audit' %} aria-current="page"{% endif %}>অডিট লগ</a>
+  <a href="{% url 'manage:notifications' %}"{% if request.resolver_match.url_name == 'notifications' %} aria-current="page"{% endif %}>বার্তা</a>
+  <a href="{% url 'manage:users' %}"{% if request.resolver_match.url_name == 'users' %} aria-current="page"{% endif %}>ব্যবহারকারী</a>
+  <a href="{% url 'manage:concerns' %}"{% if request.resolver_match.url_name == 'concerns' %} aria-current="page"{% endif %}>গোপন অভিযোগ</a>
+  <a href="{% url 'communities:list' %}">সম্প্রদায়</a>
+</nav>

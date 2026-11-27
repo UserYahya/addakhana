@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}বাতিল: {{ event.title }}{% endblock %}
+{% block main_class %}ak-main--narrow{% endblock %}
+{% block content %}
+<div class="ak-stack">
+  <p class="ak-crumbs"><a href="{{ event.get_absolute_url }}">{{ event.title }}</a> › বাতিল</p>
+  <h1 class="ak-h1 ak-h1--rule">আয়োজনটা বাতিল করবেন?</h1>
+  <form method="post" class="ak-form ak-card">{% csrf_token %}
+    {% include "includes/field.html" with field=form.message %}
+    <div class="ak-row">{% include "includes/field.html" with field=form.email %}{% if form.sms %}{% include "includes/field.html" with field=form.sms %}{% endif %}</div>
+    <div><button class="cdx-button cdx-button--action-destructive cdx-button--weight-primary" type="submit">বাতিল করে জানান</button></div>
+  </form>
+</div>
+{% endblock %}

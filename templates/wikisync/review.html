@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}উইকি হালনাগাদ · {{ event.title }}{% endblock %}
+{% block content %}
+<div class="ak-stack">
+  <p class="ak-crumbs"><a href="{{ event.get_absolute_url }}">{{ event.title }}</a> › উইকি হালনাগাদ</p>
+  <div class="cdx-message cdx-message--block"><span class="cdx-message__icon"></span><div class="cdx-message__content">
+    {% if kind == 'create' and not event.has_ended %}উইকি পাতার লেখা তৈরি। এতে দিন, সময়, জায়গা বা কে কে আসছেন — কিছুই নেই।
+    {% elif kind == 'create' %}আয়োজন শেষ, কিন্তু উইকি পাতা এখনো হয়নি। আয়োজনের পরের সব তথ্য দিয়ে পাতাটা তৈরি আছে।
+    {% elif kind == 'complete' %}আয়োজন শেষ। উইকি পাতা পুরো করার পরিবর্তনগুলো তৈরি আছে।
+    {% else %}সভার নোট উইকি পাতায় যোগ করার জন্য তৈরি।{% endif %}
+    প্রকাশের আগে একবার দেখে নিন; নিজে থেকে কিছুই উইকিতে যায় না।</div></div>
+  <div class="ak-stack ak-stack--sm" style="gap:2px">
+    <h1 class="ak-h1">উইকিতে যা বদলাবে: {{ kind_label }}</h1>
+    <a href="{{ page_url }}">{{ title }}</a>
+  </div>
+
+  {% if error == 'exists' %}
+  <div class="cdx-message cdx-message--block cdx-message--warning"><span class="cdx-message__icon"></span><div class="cdx-message__content">এই নামে আগেই একটা পাতা আছে। অন্য নাম দিন, অথবা পাতাটাকে এই আয়োজনের সঙ্গে যুক্ত করুন (আয়োজন শেষে টুল শুধু নিজের অংশগুলো বদলাবে)।</div></div>
+  {% elif error %}
+  <div class="cdx-message cdx-message--block cdx-message--error"><span class="cdx-message__icon"></span><div class="cdx-message__content">উইকির সঙ্গে যোগাযোগ হলো না ({{ error }})। কিছুক্ষণ পর আবার চেষ্টা করুন।</div></div>
+  {% endif %}
+
+  <div class="ak-layout">
+    <section class="ak-layout__main ak-card ak-card--flush" aria-label="পরিবর্তন">
+      <nav class="ak-tabs" aria-label="দেখার ধরন">
+        <a href="?kind={{ kind }}"{% if tab != 'preview' %} aria-current="page"{% endif %}>পরিবর্তন</a>
+        <a href="?kind={{ kind }}&amp;tab=preview"{% if tab == 'preview' %} aria-current="page"{% endif %}>প্রিভিউ (উইকির পার্সারে)</a>
+      </nav>
+      {% if tab == 'preview' %}
+        <div class="ak-preview">{% if preview_html %}{{ preview_html|safe }}{% else %}<p class="ak-muted">প্রিভিউ পাওয়া গেল না।</p>{% endif %}</div>
+      {% else %}
+        <div class="ak-table-wrap"><div class="ak-diff">
+        {% for row in diff %}<div class="ak-diff__row ak-diff__row--{{ row.kind }}"><span class="ak-diff__mark" aria-hidden="true">{% if row.kind == 'del' %}−{% elif row.kind == 'add' %}+{% elif row.kind == 'gap' %}⋯{% endif %}</span><span class="ak-diff__text">{% if row.kind == 'del' %}<span class="ak-hidden">মুছবে: </span>{% elif row.kind == 'add' %}<span class="ak-hidden">যোগ হবে: </span>{% endif %}{{ row.text }}</span></div>
+        {% empty %}<p class="ak-empty">কোনো পরিবর্তন নেই।</p>{% endfor %}
+        </div></div>
+      {% endif %}
+    </section>
+
+    <aside class="ak-layout__side ak-stack">
+      <form method="post" class="ak-card ak-form">{% csrf_token %}
+        <input type="hidden" name="kind" value="{{ kind }}">
+        <input type="hidden" name="fingerprint" value="{{ fingerprint }}">
+        <input type="hidden" name="base_revid" value="{{ base_revid }}">
+        <h2 class="ak-h3">এই সম্পাদনার পর সবাই যা দেখবে</h2>
+        <ul class="ak-list ak-small">{% for item in public_items %}<li>{{ item }}</li>{% endfor %}</ul>
+        {% if kind == 'create' %}
+        <div class="cdx-field"><div class="cdx-label"><label class="cdx-label__label" for="wiki-title"><span class="cdx-label__label__text">পাতার নাম</span></label></div>
+          <div class="cdx-text-input"><input class="cdx-text-input__input" id="wiki-title" name="title" value="{{ title }}"></div></div>
+        {% endif %}
+        {% if error == 'exists' %}
+          <button class="cdx-button" name="action" value="check" type="submit">নতুন নাম দেখে নিন</button>
+          {% if manager %}<button class="cdx-button cdx-button--action-progressive" name="action" value="link" type="submit">আগের পাতাটাই যুক্ত করুন</button>{% endif %}
+        {% elif not error %}
+          <div class="cdx-field"><div class="cdx-label"><label class="cdx-label__label" for="summary"><span class="cdx-label__label__text">সম্পাদনার সারাংশ</span></label></div>
+            <div class="cdx-text-input"><input class="cdx-text-input__input" id="summary" name="summary" value="{{ summary }}" maxlength="400"></div></div>
+          <div class="cdx-checkbox"><div class="cdx-checkbox__wrapper"><input id="reviewed" class="cdx-checkbox__input" type="checkbox" name="reviewed" value="1"><span class="cdx-checkbox__icon"></span><div class="cdx-checkbox__label cdx-label"><label for="reviewed" class="cdx-label__label"><span class="cdx-label__label__text">আমি পরিবর্তনগুলো দেখেছি</span></label></div></div></div>
+          {% if connected %}
+            <button class="cdx-button cdx-button--action-progressive cdx-button--weight-primary cdx-button--size-large ak-full" name="action" value="publish" type="submit"{% if not changed %} disabled{% endif %}>উইকিতে প্রকাশ করুন</button>
+          {% else %}
+            <a class="cdx-button cdx-button--fake-button cdx-button--fake-button--enabled cdx-button--action-progressive ak-full" href="{% url 'wikisync:connect' %}?next={{ request.path|urlencode }}%3Fkind%3D{{ kind }}">উইকি অ্যাকাউন্ট যুক্ত করুন</a>
+            <p class="ak-p ak-xsmall ak-muted">প্রথমবার প্রকাশের আগে উইকিতে সম্পাদনার অনুমতি দিতে হবে। এই অনুমতি শুধু এই সেশনেই থাকে।</p>
+          {% endif %}
+          <p class="ak-p ak-xsmall ak-muted">সম্পাদনাটা হবে আপনার নিজের অ্যাকাউন্ট থেকে: <strong>User:{{ user.username }}</strong>। এর মধ্যে কেউ পাতাটা বদলালে নতুন পরিবর্তন দেখিয়ে আবার জিজ্ঞেস করা হবে।</p>
+        {% endif %}
+      </form>
+      {% if history %}
+      <section class="ak-card ak-card--flush"><h2 class="ak-card__head ak-h3" style="margin:0">আগে যা প্রকাশ হয়েছে</h2>
+        <ul class="ak-rows">{% for h in history %}<li><span class="ak-small">{{ h.get_kind_display }} · {{ h.published_by.name }}</span><span class="ak-chip {% if h.status == 'published' %}ak-chip--ok{% else %}ak-chip--never{% endif %}">{{ h.get_status_display }}</span></li>{% endfor %}</ul></section>
+      {% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

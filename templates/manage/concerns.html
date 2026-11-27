@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}গোপন অভিযোগ{% endblock %}
+{% block content %}
+<div class="ak-stack">
+  <h1 class="ak-h1">সুপার অ্যাডমিন</h1>
+  {% include "manage/_nav.html" %}
+  {% for r in reports %}
+  <article class="ak-card ak-stack ak-stack--sm"{% if r.handled %} style="opacity:.7"{% endif %}>
+    <div class="ak-row ak-row--between"><span class="ak-small"><strong>{{ r.reporter.username|default:"অজানা" }}</strong> · {{ r.created_at|date:"Y-m-d H:i" }}{% if r.event %} · {{ r.event.title }}{% endif %}</span>
+    <form method="post" class="ak-inline-form">{% csrf_token %}<input type="hidden" name="report" value="{{ r.pk }}"><button class="cdx-button cdx-button--size-small" type="submit">{% if r.handled %}আবার খুলুন{% else %}সমাধান হয়েছে{% endif %}</button></form></div>
+    <p class="ak-p" style="white-space:pre-line">{{ r.message }}</p>
+  </article>
+  {% empty %}<p class="ak-empty">কেউ কিছু জানাননি।</p>{% endfor %}
+</div>
+{% endblock %}

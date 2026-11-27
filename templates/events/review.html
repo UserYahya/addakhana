@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}প্রস্তাব: {{ event.title }}{% endblock %}
+{% block content %}
+<div class="ak-stack">
+  <p class="ak-crumbs"><a href="{% url 'events:manage' %}">আয়োজন</a> › প্রস্তাব দেখুন</p>
+  <div class="ak-layout">
+    <article class="ak-layout__main ak-card ak-stack">
+      <span class="ak-chip ak-chip--warn" style="align-self:flex-start">সদস্যের প্রস্তাব · জমা দিয়েছেন {{ event.updated_at|bn_date_short }} · সিদ্ধান্তের অপেক্ষায়</span>
+      <h1 class="ak-h1 ak-h1--rule">{{ event.title }}</h1>
+      {% if proposer %}
+      <section class="ak-card ak-card--quiet ak-row" style="gap:16px" aria-label="প্রস্তাবক">
+        <span class="ak-avatar ak-avatar--brand" style="width:44px;height:44px">{{ proposer.initials }}</span>
+        <span class="ak-stack" style="gap:0;flex:1 1 160px"><span class="ak-person__name">{{ proposer.name }}</span><span class="ak-person__user">User:{{ proposer.username }}</span></span>
+        <dl style="margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,auto));gap:2px 20px;font-size:.8125rem">
+          <dt class="ak-muted">বৈশ্বিক সম্পাদনা</dt><dt class="ak-muted">অ্যাকাউন্ট</dt><dt class="ak-muted">আগের প্রস্তাব</dt>
+          <dd style="margin:0;font-weight:600">{{ proposer.global_editcount|default:"?"|bn_num }}</dd>
+          <dd style="margin:0;font-weight:600">{% if proposer.global_registration %}{{ proposer.global_registration|bn_date_plain }}{% else %}?{% endif %}</dd>
+          <dd style="margin:0;font-weight:600">{{ previous.count|bn }}টি, অনুমোদিত {{ previous_approved|bn }}</dd>
+        </dl>
+      </section>
+      {% endif %}
+      <dl style="margin:0;display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px 20px;line-height:1.6">
+        <dt style="font-weight:700">ধরন</dt><dd style="margin:0">{{ event.kind }} · {{ event.mode }}</dd>
+        <dt style="font-weight:700">তারিখ ও সময়</dt><dd style="margin:0">{{ event.start_at|bn_date }} · {% time_range event.start_at event.end_at %}</dd>
+        <dt style="font-weight:700">স্থান</dt><dd style="margin:0">{{ event.venue_display|default:"—" }} {% if event.venue_registrants_only %}<span class="ak-chip ak-chip--lock">শুধু নিবন্ধিতরাই দেখবেন</span>{% endif %}</dd>
+        <dt style="font-weight:700">আয়োজক</dt><dd style="margin:0">{% for c in event.organiser_communities %}{{ c.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</dd>
+        <dt style="font-weight:700">আসন</dt><dd style="margin:0">{% if event.capacity %}{{ event.capacity|bn }}টি{% else %}সীমা নেই{% endif %}{% if event.waitlist %} · অপেক্ষার তালিকা চালু{% endif %}</dd>
+        {% if event.questions.exists %}<dt style="font-weight:700">নিবন্ধনের প্রশ্ন</dt><dd style="margin:0">{% for q in event.questions.all %}{{ q.label }}{% if not forloop.last %}; {% endif %}{% endfor %}</dd>{% endif %}
+        {% if event.intro %}<dt style="font-weight:700">বিবরণ</dt><dd style="margin:0">{{ event.intro|linebreaksbr }}</dd>{% endif %}
+        {% if event.agenda_items %}<dt style="font-weight:700">আলোচ্য বিষয়</dt><dd style="margin:0"><ol class="ak-list">{% for item in event.agenda_items %}<li>{{ item }}</li>{% endfor %}</ol></dd>{% endif %}
+      </dl>
+      <a href="{% url 'events:edit' event.slug %}" class="ak-small">অনুমোদনের আগে নিজে কিছু ঠিক করে দিন</a>
+    </article>
+
+    <aside class="ak-layout__side ak-stack">
+      <form method="post" class="ak-card ak-form">{% csrf_token %}
+        <h2 class="ak-section-title">সিদ্ধান্ত</h2>
+        {% if missing %}<div class="cdx-message cdx-message--block cdx-message--warning"><span class="cdx-message__icon"></span><div class="cdx-message__content">অনুমোদনের আগে দরকার: {{ missing|join:", " }}</div></div>{% endif %}
+        {% include "includes/field.html" with field=form.comment %}
+        <p class="ak-p ak-xsmall ak-muted">অনুমোদন হলে {{ recipients|bn }} জন সদস্য আমন্ত্রণ পেতে পারেন।</p>
+        {% include "includes/field.html" with field=form.notify_email %}
+        {% if form.notify_sms %}{% include "includes/field.html" with field=form.notify_sms %}
+          {% if estimate %}<p class="ak-p ak-xsmall {% if estimate.remaining is not None and estimate.segments > estimate.remaining %}ak-chip--warn{% else %}ak-muted{% endif %}" style="padding:6px 8px">ফোন আছে {{ estimate.with_phone|bn }} জনের · আনুমানিক {{ estimate.segments|bn }} সেগমেন্ট · এ মাসে কোটা বাকি {{ estimate.remaining|bn }}</p>{% endif %}
+        {% endif %}
+        <div class="ak-stack ak-stack--sm">
+          <button class="cdx-button cdx-button--action-progressive cdx-button--weight-primary ak-full" name="decision" value="approve" type="submit">অনুমোদন ও প্রকাশ</button>
+          <button class="cdx-button ak-full" name="decision" value="changes" type="submit">পরিবর্তনের অনুরোধ</button>
+          <button class="cdx-button cdx-button--action-destructive cdx-button--weight-quiet ak-full" name="decision" value="reject" type="submit">নাকচ করুন</button>
+        </div>
+        <p class="ak-p ak-xsmall ak-muted">অনুমোদনের পর {{ proposer.name }} এই আয়োজনের হোস্ট হবেন। তারিখ, স্থান, আসন বা SMS-এর যেকোনো পরিবর্তনে আবার সমন্বয়কের অনুমোদন লাগবে।</p>
+      </form>
+      {% if queue %}
+      <section class="ak-card ak-card--flush"><h2 class="ak-card__head ak-h3" style="margin:0">আরও প্রস্তাব অপেক্ষায়</h2>
+        <ul class="ak-rows">{% for e in queue %}<li><a href="{% url 'events:review' e.slug %}">{{ e.title }}</a><span class="ak-xsmall ak-muted">{{ e.proposed_by.name }}</span></li>{% endfor %}</ul></section>
+      {% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

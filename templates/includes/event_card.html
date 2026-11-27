@@ -1,0 +1,33 @@
+<article class="ak-event">
+  {% if invite %}<div class="ak-kantha" aria-hidden="true"></div>{% endif %}
+  <div class="ak-event__body">
+    {% include "includes/datetab.html" with when=event.start_at %}
+    <div class="ak-event__info">
+      <span class="ak-xsmall ak-muted">{{ event.community.short_name }}{% for c in event.co_organisers.all %} ও {{ c.short_name }}{% endfor %} · {{ event.kind }}</span>
+      <a class="ak-event__title" href="{{ event.get_absolute_url }}">{{ event.title }}</a>
+      <span class="ak-event__meta">{% icon 'cdxIconClock' 16 %} {% time_range event.start_at event.end_at %}</span>
+      {% if event.mode == 'অনলাইন' %}
+      <span class="ak-event__meta ak-muted">অনলাইন</span>
+      {% elif invite and event.venue_registrants_only %}
+      <span class="ak-event__meta ak-lockline">{% icon 'cdxIconLock' 16 %} নিবন্ধন করলেই জায়গাটা দেখতে পাবেন</span>
+      {% endif %}
+      {% if event.host %}<span class="ak-xsmall ak-muted">হোস্ট: {{ event.host.name }} (সদস্যের প্রস্তাব)</span>{% endif %}
+      {% if reg %}
+      <span class="ak-row"><span class="ak-chip {% if reg.status == 'confirmed' %}ak-chip--ok{% else %}ak-chip--warn{% endif %}">{% if reg.status == 'confirmed' %}{% icon 'cdxIconCheck' 12 %} {% endif %}{{ reg.get_status_display }}</span>
+      {% if reg.status == 'confirmed' %}<a class="ak-small" href="{% url 'events:ticket' event.slug %}">নিমন্ত্রণপত্র দেখুন</a>{% endif %}</span>
+      {% elif event.capacity %}
+      <span class="ak-xsmall ak-muted">{% if event.confirmed_count %}{{ event.confirmed_count|bn }} জন আসছেন{% else %}এখনো কেউ নিবন্ধন করেননি{% endif %} · {{ event.seats_left|bn }}টি আসন বাকি</span>
+      {% else %}
+      <span class="ak-xsmall ak-muted">{% if event.confirmed_count %}{{ event.confirmed_count|bn }} জন আসছেন{% else %}এখনো কেউ নিবন্ধন করেননি{% endif %}</span>
+      {% endif %}
+    </div>
+  </div>
+  {% if invite %}
+  <div class="ak-event__actions">
+    <form method="post" action="{% url 'events:register' event.slug %}">{% csrf_token %}<input type="hidden" name="publish_name" value="on"><input type="hidden" name="quick" value="1">
+      <button class="cdx-button cdx-button--action-progressive cdx-button--weight-primary cdx-button--size-large" type="submit">আসছি</button></form>
+    <form method="post" action="{% url 'events:decline' event.slug %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
+      <button class="cdx-button cdx-button--weight-quiet cdx-button--size-large" type="submit">এবার পারছি না</button></form>
+  </div>
+  {% endif %}
+</article>

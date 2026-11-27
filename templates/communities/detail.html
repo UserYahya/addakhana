@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}{{ community.name }}{% endblock %}
+{% block content %}
+<div class="ak-stack ak-stack--lg">
+  <div class="ak-stack ak-stack--sm">
+    <p class="ak-crumbs"><a href="{% url 'communities:list' %}">সম্প্রদায়</a> › {{ community.short_name }}</p>
+    <div class="ak-row ak-row--between">
+      <h1 class="ak-h1">{{ community.name }}</h1>
+      <div class="ak-row">
+        {% if coordinator %}<a class="cdx-button cdx-button--fake-button cdx-button--fake-button--enabled cdx-button--action-progressive" href="{% url 'events:create' %}?community={{ community.slug }}">{% icon 'cdxIconAdd' 16 %} নতুন আয়োজন</a>{% endif %}
+        {% if user.is_superadmin %}<a class="cdx-button cdx-button--fake-button cdx-button--fake-button--enabled" href="{% url 'communities:edit' community.slug %}">সম্পাদনা</a>{% endif %}
+      </div>
+    </div>
+    <p class="ak-p ak-small ak-muted">{{ community.get_kind_display }} · {{ community.get_status_display }}{% if community.wiki_page %} · <a href="{{ community.wiki_page|wiki_url }}">উইকি পাতা</a>{% endif %}</p>
+  </div>
+
+  <div class="ak-layout">
+    <div class="ak-layout__main ak-stack ak-stack--lg">
+      <section class="ak-stack">
+        <h2 class="ak-h2">সামনের আয়োজন</h2>
+        {% for event in upcoming %}{% include "includes/event_card.html" with event=event %}{% empty %}<p class="ak-p ak-muted">সামনে এখন কোনো আয়োজন নেই।</p>{% endfor %}
+      </section>
+
+      {% if coordinator %}
+      {% if requests %}
+      <section class="ak-stack">
+        <h2 class="ak-h2">যোগ দেওয়ার অনুরোধ</h2>
+        <ul class="ak-rows ak-card ak-card--flush">
+        {% for jr in requests %}
+          <li style="flex-wrap:wrap">
+            <span class="ak-stack" style="gap:2px"><span class="ak-person__name">{{ jr.user.name }} <span class="ak-person__user">User:{{ jr.user.username }}</span></span>
+              <span class="ak-xsmall ak-muted">বৈশ্বিক সম্পাদনা: {{ jr.user.global_editcount|default:"?"|bn_num }} · অ্যাকাউন্ট: {% if jr.user.global_registration %}{{ jr.user.global_registration|bn_date_plain }}{% else %}?{% endif %}</span>
+              {% if jr.message %}<span class="ak-small">“{{ jr.message }}”</span>{% endif %}</span>
+            <span class="ak-row">
+              <form method="post" action="{% url 'communities:join_decide' community.slug jr.pk 'approve' %}" class="ak-inline-form">{% csrf_token %}<button class="cdx-button cdx-button--action-progressive" type="submit">অনুমোদন</button></form>
+              <form method="post" action="{% url 'communities:join_decide' community.slug jr.pk 'decline' %}" class="ak-inline-form">{% csrf_token %}<button class="cdx-button cdx-button--weight-quiet" type="submit">নাকচ করুন</button></form>
+            </span>
+          </li>
+        {% endfor %}
+        </ul>
+      </section>
+      {% endif %}
+
+      <section class="ak-stack">
+        <div class="ak-row ak-row--between">
+          <h2 class="ak-h2 ak-h2--plain">সদস্য ({{ member_count|bn }})</h2>
+          <a class="cdx-button cdx-button--fake-button cdx-button--fake-button--enabled" href="{% url 'communities:members_add' community.slug %}">{% icon 'cdxIconUserAdd' 16 %} সদস্য যোগ করুন</a>
+        </div>
+        <form method="get" class="ak-row"><div class="cdx-text-input" style="max-width:320px"><input class="cdx-text-input__input" type="search" name="q" value="{{ query }}" placeholder="নাম বা ব্যবহারকারী নাম" aria-label="সদস্য খুঁজুন"></div><button class="cdx-button" type="submit">খুঁজুন</button></form>
+        <div class="ak-card ak-card--flush ak-table-wrap">
+          <table class="ak-table">
+            <thead><tr><th>সদস্য</th><th>সম্পাদনা</th><th>যুক্ত হয়েছেন</th><th><span class="ak-hidden">কাজ</span></th></tr></thead>
+            <tbody>
+            {% for m in members %}
+              <tr>
+                <td><div class="ak-person"><span class="ak-avatar">{{ m.user.initials }}</span><span class="ak-stack" style="gap:0"><span class="ak-person__name">{{ m.user.name }}</span><span class="ak-person__user">User:{{ m.user.username }}{% if not m.user.has_logged_in %} · এখনো লগইন করেননি{% endif %}</span></span></div></td>
+                <td>{{ m.user.global_editcount|default:"—"|bn_num }}{% if m.user.locked %} <span class="ak-chip ak-chip--never">locked</span>{% endif %}</td>
+                <td class="ak-small">{{ m.added_at|bn_date_plain }}{% if m.added_by %}<br><span class="ak-muted">{{ m.added_by.name }}</span>{% endif %}</td>
+                <td><a class="ak-small" href="{% url 'communities:member_remove' community.slug m.user.pk %}">বাদ দিন</a></td>
+              </tr>
+            {% empty %}<tr><td colspan="4" class="ak-empty">কোনো সদস্য পাওয়া যায়নি।</td></tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      {% endif %}
+    </div>
+
+    <aside class="ak-layout__side ak-stack">
+      <section class="ak-card ak-stack ak-stack--sm">
+        <div class="ak-row ak-row--between"><h2 class="ak-h3">সমন্বয়ক</h2>{% if chief %}<a class="ak-small" href="{% url 'communities:roles' community.slug %}">পরিচালনা</a>{% endif %}</div>
+        {% for r in roles %}<div class="ak-person"><span class="ak-avatar">{{ r.user.initials }}</span><span class="ak-stack" style="gap:0"><span class="ak-person__name">{{ r.user.name }}</span><span class="ak-person__user">{{ r.get_role_display }}</span></span></div>
+        {% empty %}<p class="ak-p ak-small ak-muted">এখনো কাউকে দায়িত্ব দেওয়া হয়নি।</p>{% endfor %}
+      </section>
+    </aside>
+  </div>
+</div>
+{% endblock %}

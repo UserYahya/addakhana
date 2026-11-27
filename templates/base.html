@@ -1,0 +1,74 @@
+{% load static %}<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{% block title %}{{ site.tool_name }}{% endblock %} · {{ site.tool_name }}</title>
+<script src="{% static 'js/theme.js' %}"></script>
+<link rel="preload" href="{% static 'fonts/kalpurush/Kalpurush.ttf' %}" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="{% static 'vendor/codex/theme-wikimedia-ui.css' %}">
+<link rel="stylesheet" href="{% static 'css/codex-dark.css' %}">
+<link rel="stylesheet" href="{% static 'vendor/codex/codex.style.css' %}">
+<link rel="stylesheet" href="{% static 'css/addakhana.css' %}">
+<script src="{% static 'js/addakhana.js' %}" defer></script>
+{% block head %}{% endblock %}
+</head>
+<body>
+<a class="ak-skip" href="#main">মূল বিষয়ে যান</a>
+{% block header %}
+<header class="ak-header">
+  <div class="ak-header__inner">
+    <a class="ak-wordmark" href="{% url 'core:home' %}">{{ site.tool_name }}</a>
+    {% if user.is_authenticated %}
+    <nav class="ak-nav" aria-label="প্রধান">
+      <a href="{% url 'core:home' %}"{% if request.resolver_match.url_name == 'home' %} aria-current="page"{% endif %}>হোম</a>
+      <a href="{% url 'communities:list' %}"{% if request.resolver_match.app_name == 'communities' %} aria-current="page"{% endif %}>সম্প্রদায়</a>
+      {% if nav.coordinator %}
+      <a href="{% url 'events:manage' %}"{% if request.resolver_match.url_name == 'manage' %} aria-current="page"{% endif %}>আয়োজন{% if nav.proposals or nav.wiki_pending or nav.change_requests %} <span class="ak-badge">{{ nav.proposals|add:nav.wiki_pending|add:nav.change_requests|bn }}</span>{% endif %}</a>
+      {% endif %}
+      {% if user.is_superadmin %}
+      <a href="{% url 'manage:health' %}"{% if request.resolver_match.app_name == 'manage' %} aria-current="page"{% endif %}>সুপার অ্যাডমিন</a>
+      {% endif %}
+    </nav>
+    {% endif %}
+    <div class="ak-user">
+      <button type="button" class="cdx-button cdx-button--weight-quiet ak-theme-toggle" data-theme-toggle aria-label="গাঢ় রঙে দেখুন" title="গাঢ় রঙে দেখুন" aria-pressed="false">
+        <span class="ak-theme-toggle__moon">{% icon 'cdxIconMoon' 20 %}</span><span class="ak-theme-toggle__sun">{% icon 'cdxIconBright' 20 %}</span>
+      </button>
+      {% if user.is_authenticated %}
+      <a href="{% url 'accounts:profile' %}" class="ak-person" aria-label="আমার প্রোফাইল">
+        <span class="ak-avatar ak-avatar--brand">{{ user.initials }}</span>
+      </a>
+      <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}
+        <button class="cdx-button cdx-button--weight-quiet" type="submit">লগআউট</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</header>
+{% endblock %}
+{% if messages %}
+<div class="ak-main" style="padding-bottom:0" role="status">
+  <div class="ak-stack ak-stack--sm">
+  {% for message in messages %}
+    <div class="cdx-message cdx-message--block{% if message.tags == 'success' %} cdx-message--success{% elif message.tags == 'error' %} cdx-message--error{% elif message.tags == 'warning' %} cdx-message--warning{% endif %}">
+      <span class="cdx-message__icon"></span><div class="cdx-message__content">{{ message }}</div>
+    </div>
+  {% endfor %}
+  </div>
+</div>
+{% endif %}
+<main id="main" class="ak-main {% block main_class %}{% endblock %}">
+{% block content %}{% endblock %}
+</main>
+{% block footer %}
+<footer class="ak-footer">
+  <div class="ak-footer__inner">
+    উইকিমিডিয়া বাংলাদেশ পরিচালিত · <a href="{% url 'core:privacy' %}">গোপনীয়তা নীতি</a> · <a href="{% url 'core:conduct' %}">আচরণবিধি</a>{% if source_url %} · <a href="{{ source_url }}">সোর্স কোড</a>{% endif %}
+  </div>
+</footer>
+{% endblock %}
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}বার্তা পাঠান{% endblock %}
+{% block main_class %}ak-main--narrow{% endblock %}
+{% block content %}
+<div class="ak-stack">
+  <p class="ak-crumbs"><a href="{{ event.get_absolute_url }}">{{ event.title }}</a> › বার্তা</p>
+  <h1 class="ak-h1 ak-h1--rule">অংশগ্রহণকারীদের বার্তা পাঠান</h1>
+  {% if not manager %}<p class="ak-p ak-small ak-muted">হোস্ট হিসেবে আপনি ইমেইল পাঠাতে পারবেন। SMS লাগলে সমন্বয়কের সঙ্গে কথা বলুন।</p>{% endif %}
+  <form method="post" class="ak-form ak-card">{% csrf_token %}
+    {% for field in form %}{% include "includes/field.html" %}{% endfor %}
+    {% if form.sms and remaining is not None %}<p class="ak-p ak-xsmall ak-muted">এ মাসে SMS কোটা বাকি {{ remaining|bn }} সেগমেন্ট।</p>{% endif %}
+    <div><button class="cdx-button cdx-button--action-progressive cdx-button--weight-primary" type="submit">পাঠান</button></div>
+  </form>
+</div>
+{% endblock %}

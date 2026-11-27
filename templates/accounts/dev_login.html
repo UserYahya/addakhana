@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}ডেভেলপমেন্ট লগইন{% endblock %}
+{% block main_class %}ak-main--narrow{% endblock %}
+{% block content %}
+<div class="ak-stack">
+  <div class="cdx-message cdx-message--block cdx-message--warning"><span class="cdx-message__icon"></span><div class="cdx-message__content">শুধু লোকাল ডেভেলপমেন্টের জন্য। প্রোডাকশনে এই পাতা বন্ধ থাকে।</div></div>
+  <form method="post" class="ak-form ak-card">{% csrf_token %}
+    {% for field in form %}{% include "includes/field.html" %}{% endfor %}
+    <div><button class="cdx-button cdx-button--action-progressive cdx-button--weight-primary" type="submit">লগইন</button></div>
+  </form>
+  {% if users %}<div class="ak-card"><p class="ak-p ak-small ak-muted">আগে থেকে আছেন: {% for u in users %}{{ u.username }}{% if not forloop.last %}, {% endif %}{% endfor %}</p></div>{% endif %}
+</div>
+{% endblock %}

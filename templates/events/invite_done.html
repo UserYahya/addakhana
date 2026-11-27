@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }}{% endblock %}
+{% block main_class %}ak-main--narrow{% endblock %}
+{% block content %}
+<div class="ak-card ak-stack">
+  <h1 class="ak-h1">{{ event.title }}</h1>
+  <p class="ak-p ak-muted">{{ event.start_at|bn_date }} · {{ event.start_at|bn_time }}</p>
+  {% if state == 'confirmed' %}<div class="cdx-message cdx-message--block cdx-message--success"><span class="cdx-message__icon"></span><div class="cdx-message__content">ধন্যবাদ, {{ member.name }}! নিবন্ধন হয়ে গেছে। আপনার জন্য একটা আসন রাখা আছে।</div></div>
+  {% elif state == 'waitlisted' %}<div class="cdx-message cdx-message--block cdx-message--warning"><span class="cdx-message__icon"></span><div class="cdx-message__content">আসন ভরে গেছে; আপনি অপেক্ষার তালিকায় আছেন।</div></div>
+  {% elif state == 'pending' %}<div class="cdx-message cdx-message--block"><span class="cdx-message__icon"></span><div class="cdx-message__content">নিবন্ধন সমন্বয়কের অনুমোদনের অপেক্ষায়।</div></div>
+  {% elif state == 'already' %}<div class="cdx-message cdx-message--block"><span class="cdx-message__icon"></span><div class="cdx-message__content">আপনি আগেই নিবন্ধন করে রেখেছেন।</div></div>
+  {% elif state == 'questions' %}<div class="cdx-message cdx-message--block"><span class="cdx-message__icon"></span><div class="cdx-message__content">আয়োজকেরা নিবন্ধনের সময় কয়েকটা জিনিস জানতে চান। লগইন করে উত্তর দিন।</div></div>
+  {% else %}<div class="cdx-message cdx-message--block cdx-message--warning"><span class="cdx-message__icon"></span><div class="cdx-message__content">এই আয়োজনে নিবন্ধন এখন বন্ধ।</div></div>{% endif %}
+  <p class="ak-p ak-small ak-muted">নিরাপত্তার জন্য জায়গা আর বিস্তারিত তথ্য লগইন করার পরই দেখা যায়।</p>
+  <a class="cdx-button cdx-button--fake-button cdx-button--fake-button--enabled cdx-button--action-progressive cdx-button--weight-primary" href="{% if state == 'questions' %}{% url 'events:register' event.slug %}{% else %}{% url 'events:ticket' event.slug %}{% endif %}" style="align-self:flex-start">লগইন করে দেখুন</a>
+</div>
+{% endblock %}
