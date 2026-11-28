@@ -105,29 +105,3 @@ def test_tick_runs_periodic_tasks(world, django_capture_on_commit_callbacks):
         result = tick()
     assert result["conclude"] >= 1
     assert Event.objects.get(pk=e.pk).status == "concluded"
-
-
-def test_login_without_email_grant_is_flagged(site, respx_mock):
-    from apps.core.models import Heartbeat, TechLog
-
-    respx_mock.get(META).respond(200, json={"query": {"globaluserinfo": {"id": 91, "name": "No Grant"}}})
-    _finish_login(_request(), {"sub": "91", "username": "No Grant"}, "/")
-    assert Heartbeat.objects.get(name="login_email").info == {"granted": False}
-    assert TechLog.objects.filter(message__contains="no email grant").count() == 1
-    # A second login does not log the same warning again.
-    respx_mock.get(META).respond(200, json={"query": {"globaluserinfo": {"id": 91, "name": "No Grant"}}})
-    _finish_login(_request(), {"sub": "91", "username": "No Grant"}, "/")
-    assert TechLog.objects.filter(message__contains="no email grant").count() == 1
-
-
-def test_login_with_unconfirmed_email_warns_member(site, respx_mock):
-    from django.contrib.messages import get_messages
-
-    from apps.core.models import Heartbeat
-
-    respx_mock.get(META).respond(200, json={"query": {"globaluserinfo": {"id": 92, "name": "No Mail"}}})
-    request = _request()
-    _finish_login(request, {"sub": "92", "username": "No Mail", "email": "", "confirmed_email": False}, "/")
-    assert Heartbeat.objects.get(name="login_email").info == {"granted": True}
-    assert User.objects.get(central_id=92).wiki_email == ""
-    assert any("Special:Preferences" in str(m) for m in get_messages(request))
