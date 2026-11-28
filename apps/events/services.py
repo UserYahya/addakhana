@@ -1,4 +1,7 @@
 """Registration, waitlists, publishing, changes and the event lifecycle."""
+from datetime import datetime
+from datetime import timezone as dt_timezone
+
 from django.db import transaction
 from django.urls import reverse
 from django.utils import timezone
@@ -114,7 +117,14 @@ def decide_pending(reg: Registration, approve: bool, by):
 
 
 def snapshot(event: Event) -> dict:
-    return {f: (getattr(event, f).isoformat() if hasattr(getattr(event, f), "isoformat") else getattr(event, f)) for f in CRITICAL_FIELDS}
+    out = {}
+    for field in CRITICAL_FIELDS:
+        value = getattr(event, field)
+        if isinstance(value, datetime):
+            # Compare instants, not time zones: the database gives UTC, the form gives Dhaka time.
+            value = value.astimezone(dt_timezone.utc).isoformat()
+        out[field] = value
+    return out
 
 
 def describe_change(changes: dict, event: Event) -> str:

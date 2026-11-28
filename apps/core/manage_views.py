@@ -31,8 +31,8 @@ class SettingsForm(forms.ModelForm):
         model = SiteSettings
         exclude = ["template_mapping", "updated_at"]
         widgets = {
-            "sms_quiet_start": forms.TimeInput(attrs={"type": "time"}),
-            "sms_quiet_end": forms.TimeInput(attrs={"type": "time"}),
+            "sms_quiet_start": forms.TimeInput(attrs={"type": "time"}, format="%H:%M"),
+            "sms_quiet_end": forms.TimeInput(attrs={"type": "time"}, format="%H:%M"),
         }
 
     def __init__(self, *args, **kwargs):

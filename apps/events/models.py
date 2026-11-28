@@ -83,6 +83,7 @@ class Event(models.Model):
     venue_name = models.CharField("ভেন্যু", max_length=200, blank=True)
     area = models.CharField("এলাকা", max_length=120, blank=True)
     address = EncryptedTextField("পুরো ঠিকানা আর কীভাবে আসবেন", blank=True, default="")
+    map_url = EncryptedTextField("গুগল ম্যাপের লিংক", blank=True, default="")
     district = models.CharField("জেলা", max_length=40, blank=True)
     division = models.CharField("বিভাগ", max_length=40, blank=True)
     online_details = EncryptedTextField("অনলাইনে যোগ দেওয়ার তথ্য", blank=True, default="")

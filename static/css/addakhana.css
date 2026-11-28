@@ -162,6 +162,8 @@ img, svg { max-width: 100%; }
 .ak-chip--warn { color: var(--color-warning, #886425); background: var(--background-color-warning-subtle, #fdf2d5); border-color: transparent; font-weight: 600; }
 .ak-chip--muted { color: var(--color-subtle); border-style: dashed; background: transparent; }
 .ak-lockline { color: var(--color-progressive--active, #233566); display: inline-flex; gap: 6px; align-items: center; font-weight: 600; }
+.ak-maplink { display: inline-flex; gap: 6px; align-items: center; margin-top: 6px; font-weight: 600; color: var(--color-progressive, #36c); text-decoration: none; }
+.ak-maplink:hover span { text-decoration: underline; }
 
 /* --- infobox (fact panel) ------------------------------------------------------ */
 .ak-infobox { border: 1px solid var(--border-color-subtle, #c8ccd1); background: var(--background-color-base); font-size: 0.9375rem; border-radius: var(--ak-radius); overflow: hidden; box-shadow: var(--ak-shadow); }

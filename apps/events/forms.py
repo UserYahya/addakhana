@@ -7,6 +7,7 @@ from django.utils import timezone
 from apps.accounts.models import User, normalize_username
 from apps.communities.models import Community, CommunityRole
 
+from .maps import clean_map_url
 from .models import PRESET_CHOICES, Event, EventQuestion, Venue
 
 
@@ -18,9 +19,9 @@ class EventForm(forms.ModelForm):
     """The coordinator's event form. Sections mirror the on-wiki infobox."""
 
     community = forms.ModelChoiceField(queryset=Community.objects.none(), label="আয়োজক সম্প্রদায়")
-    date = forms.DateField(label="তারিখ", widget=forms.DateInput(attrs={"type": "date"}))
-    start_time = forms.TimeField(label="শুরু", widget=forms.TimeInput(attrs={"type": "time"}))
-    end_time = forms.TimeField(label="শেষ", widget=forms.TimeInput(attrs={"type": "time"}))
+    date = forms.DateField(label="তারিখ", widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"))
+    start_time = forms.TimeField(label="শুরু", widget=forms.TimeInput(attrs={"type": "time"}, format="%H:%M"))
+    end_time = forms.TimeField(label="শেষ", widget=forms.TimeInput(attrs={"type": "time"}, format="%H:%M"))
     saved_venue = forms.ModelChoiceField(
         queryset=Venue.objects.none(), required=False, label="সংরক্ষিত ভেন্যু", empty_label="— নতুন জায়গা লিখুন —"
     )
@@ -42,7 +43,7 @@ class EventForm(forms.ModelForm):
         model = Event
         fields = [
             "community", "kind", "mode", "title", "subtitle", "co_organisers", "partner", "intro", "agenda",
-            "venue_name", "area", "address", "district", "division", "online_details",
+            "venue_name", "area", "address", "map_url", "district", "division", "online_details",
             "contacts", "capacity", "waitlist", "approval_required", "venue_registrants_only", "show_attendees",
             "facebook_event_id", "hashtag", "commons_category",
         ]
@@ -50,10 +51,14 @@ class EventForm(forms.ModelForm):
             "intro": forms.Textarea(attrs={"rows": 3}),
             "agenda": forms.Textarea(attrs={"rows": 4}),
             "address": forms.Textarea(attrs={"rows": 2, "placeholder": "বাড়ি, রোড, এলাকা; কোন গেট দিয়ে ঢুকবেন"}),
+            "map_url": forms.TextInput(attrs={"inputmode": "url", "autocomplete": "off", "placeholder": "https://maps.app.goo.gl/…"}),
             "online_details": forms.Textarea(attrs={"rows": 2, "placeholder": "মিটিং লিংক, আইডি, পাসকোড"}),
             "co_organisers": forms.CheckboxSelectMultiple,
             "contacts": forms.CheckboxSelectMultiple,
             "mode": forms.RadioSelect,
+        }
+        help_texts = {
+            "map_url": "গুগল ম্যাপে জায়গাটা খুঁজে “শেয়ার” চেপে লিংকটা কপি করে দিন। ঠিকানার মতোই এটাও শুধু নিবন্ধিতরা দেখবেন, উইকিতে যাবে না।",
         }
 
     def __init__(self, *args, communities=None, user=None, proposal=False, questions_enabled=True, **kwargs):
@@ -100,6 +105,9 @@ class EventForm(forms.ModelForm):
         if not questions_enabled:
             self.fields.pop("presets", None)
 
+    def clean_map_url(self):
+        return clean_map_url(self.cleaned_data.get("map_url"))
+
     def clean(self):
         data = super().clean()
         day, start, end = data.get("date"), data.get("start_time"), data.get("end_time")
@@ -110,7 +118,7 @@ class EventForm(forms.ModelForm):
                 self.add_error("end_time", "শেষের সময়টা শুরুর পরে হতে হবে।")
         venue = data.get("saved_venue")
         if venue:
-            for field in ("venue_name", "area", "address", "district", "division"):
+            for field in ("venue_name", "area", "address", "map_url", "district", "division"):
                 source = "name" if field == "venue_name" else field
                 if not data.get(field):
                     data[field] = getattr(venue, source)
@@ -146,6 +154,7 @@ class EventForm(forms.ModelForm):
                     name=event.venue_name,
                     area=event.area,
                     address=event.address,
+                    map_url=event.map_url,
                     district=event.district,
                     division=event.division,
                 )
@@ -295,12 +304,18 @@ class NotesForm(forms.Form):
 
 
 class ChangeRequestForm(forms.Form):
-    date = forms.DateField(required=False, label="নতুন তারিখ", widget=forms.DateInput(attrs={"type": "date"}))
-    start_time = forms.TimeField(required=False, label="নতুন শুরুর সময়", widget=forms.TimeInput(attrs={"type": "time"}))
-    end_time = forms.TimeField(required=False, label="নতুন শেষের সময়", widget=forms.TimeInput(attrs={"type": "time"}))
+    date = forms.DateField(required=False, label="নতুন তারিখ", widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"))
+    start_time = forms.TimeField(required=False, label="নতুন শুরুর সময়", widget=forms.TimeInput(attrs={"type": "time"}, format="%H:%M"))
+    end_time = forms.TimeField(required=False, label="নতুন শেষের সময়", widget=forms.TimeInput(attrs={"type": "time"}, format="%H:%M"))
     venue_name = forms.CharField(required=False, label="নতুন ভেন্যু", max_length=200)
     area = forms.CharField(required=False, label="এলাকা", max_length=120)
     address = forms.CharField(required=False, label="পূর্ণ ঠিকানা", widget=forms.Textarea(attrs={"rows": 2}))
+    map_url = forms.CharField(
+        required=False,
+        label="নতুন গুগল ম্যাপের লিংক",
+        max_length=500,
+        widget=forms.TextInput(attrs={"inputmode": "url", "autocomplete": "off", "placeholder": "https://maps.app.goo.gl/…"}),
+    )
     capacity = forms.IntegerField(required=False, min_value=1, label="নতুন আসন সংখ্যা")
     cancel = forms.BooleanField(required=False, label="আয়োজনটা বাতিল করতে চাই")
     comment = forms.CharField(label="কারণ", widget=forms.Textarea(attrs={"rows": 3}), max_length=1000)
@@ -312,12 +327,15 @@ class ChangeRequestForm(forms.Form):
             out["date"] = data["date"].isoformat() if data.get("date") else None
             out["start_time"] = data["start_time"].strftime("%H:%M") if data.get("start_time") else None
             out["end_time"] = data["end_time"].strftime("%H:%M") if data.get("end_time") else None
-        for key in ("venue_name", "area", "address", "capacity"):
+        for key in ("venue_name", "area", "address", "map_url", "capacity"):
             if data.get(key):
                 out[key] = data[key]
         if data.get("cancel"):
             out["cancel"] = True
         return out
+
+    def clean_map_url(self):
+        return clean_map_url(self.cleaned_data.get("map_url"))
 
     def clean(self):
         data = super().clean()

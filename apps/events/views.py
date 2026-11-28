@@ -895,7 +895,7 @@ def change_request_decide(request, slug, pk):
         start_t = time_cls.fromisoformat(changes["start_time"]) if changes.get("start_time") else start.time()
         end_t = time_cls.fromisoformat(changes["end_time"]) if changes.get("end_time") else end.time()
         event.start_at, event.end_at = _aware(day, start_t), _aware(day, end_t)
-        for key in ("venue_name", "area", "address"):
+        for key in ("venue_name", "area", "address", "map_url"):
             if changes.get(key):
                 setattr(event, key, changes[key])
         if changes.get("capacity"):

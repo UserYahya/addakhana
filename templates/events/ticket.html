@@ -17,7 +17,7 @@
       <dl>
         <dt>কবে</dt><dd>{{ event.start_at|bn_date }}</dd>
         <dt>কখন</dt><dd>{% time_range event.start_at event.end_at %}</dd>
-        {% if event.is_offline %}<dt>কোথায়</dt><dd>{% if show_venue %}{{ event.venue_display }}{% if event.address %}<br><span class="ak-xsmall">{{ event.address|linebreaksbr }}</span>{% endif %}{% else %}নিবন্ধন করলে দেখতে পাবেন{% endif %}</dd>{% endif %}
+        {% if event.is_offline %}<dt>কোথায়</dt><dd>{% if show_venue %}{{ event.venue_display }}{% if event.address %}<br><span class="ak-xsmall">{{ event.address|linebreaksbr }}</span>{% endif %}{% if event.map_url %}<br><a class="ak-maplink" href="{{ event.map_url }}" target="_blank" rel="noopener noreferrer">{% icon 'cdxIconMapPin' 16 %}<span>মানচিত্রে দেখুন</span></a>{% endif %}{% else %}নিবন্ধন করলে দেখতে পাবেন{% endif %}</dd>{% endif %}
         {% if event.mode != 'অফলাইন' %}<dt>অনলাইন</dt><dd>{{ event.online_details|urlize|linebreaksbr|default:"শিগগির জানানো হবে" }}</dd>{% endif %}
         {% if chief %}<dt>যোগাযোগ</dt><dd>{{ chief.name }}</dd>{% endif %}
       </dl>

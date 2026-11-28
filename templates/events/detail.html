@@ -66,7 +66,7 @@
           <dt>কবে</dt><dd>{{ event.start_at|bn_date }}<br><span class="ak-xsmall ak-muted">{{ event.start_at|bangabda }}</span></dd>
           <dt>কখন</dt><dd>{% time_range event.start_at event.end_at %}</dd>
           {% if event.is_offline %}
-          <dt>কোথায়</dt><dd>{% if show_venue %}{{ event.venue_name }}{% if event.area %}, {{ event.area }}{% endif %}{% if event.address and reg.status == 'confirmed' or event.address and checkin %}<br><span class="ak-xsmall">{{ event.address|linebreaksbr }}</span>{% endif %}
+          <dt>কোথায়</dt><dd>{% if show_venue %}{{ event.venue_name }}{% if event.area %}, {{ event.area }}{% endif %}{% if reg.status == 'confirmed' or checkin %}{% if event.address %}<br><span class="ak-xsmall">{{ event.address|linebreaksbr }}</span>{% endif %}{% if event.map_url %}<br><a class="ak-maplink" href="{{ event.map_url }}" target="_blank" rel="noopener noreferrer">{% icon 'cdxIconMapPin' 16 %}<span>মানচিত্রে দেখুন</span></a>{% endif %}{% endif %}
             {% else %}<span class="ak-lockline">{% icon 'cdxIconLock' 16 %} নিবন্ধন করলে দেখতে পাবেন</span><br><span class="ak-xsmall ak-muted">নিরাপত্তার জন্য ঠিকানাটা শুধু নিবন্ধিতরাই দেখেন</span>{% endif %}</dd>
           {% endif %}
           {% if event.mode != 'অফলাইন' %}<dt>অনলাইন</dt><dd>{% if show_venue %}{{ event.online_details|urlize|linebreaksbr|default:"শিগগির জানানো হবে" }}{% else %}<span class="ak-lockline">{% icon 'cdxIconLock' 16 %} নিবন্ধনের পর</span>{% endif %}</dd>{% endif %}
