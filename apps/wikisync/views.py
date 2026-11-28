@@ -11,7 +11,7 @@ from django.core.exceptions import PermissionDenied
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.http import url_has_allowed_host_and_scheme, urlencode
 
 from apps.accounts import wikimedia
 from apps.core.audit import audit
@@ -194,7 +194,9 @@ def review(request, slug):
 
     if request.method == "POST" and request.POST.get("action") == "publish" and not error:
         if not token:
-            return redirect(f"{reverse('wikisync:connect')}?next={request.path}")
+            # The edit token has expired since the page was opened: ask Wikimedia again and
+            # come back to the same review (same kind of edit). The site login is untouched.
+            return redirect(f"{reverse('wikisync:connect')}?{urlencode({'next': f'{request.path}?kind={kind}'})}")
         if request.POST.get("fingerprint") != _fingerprint(proposed) or str(page.revid or "") != request.POST.get("base_revid", ""):
             messages.warning(request, "এর মধ্যে পাতা বা তথ্য বদলে গেছে। নতুন পরিবর্তনগুলো দেখে আবার নিশ্চিত করুন।")
         elif not request.POST.get("reviewed"):

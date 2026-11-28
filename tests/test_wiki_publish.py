@@ -107,3 +107,54 @@ def test_member_cannot_publish_completion(world, login, respx_mock):
     event.save()
     client = login(world["member"])
     assert client.get(reverse("wikisync:review", args=[event.slug]) + "?kind=complete").status_code == 403
+
+
+def _start_connect(client, next_url):
+    from urllib.parse import parse_qs, urlparse
+
+    resp = client.get(reverse("wikisync:connect"), {"next": next_url})
+    assert resp.status_code == 302
+    query = parse_qs(urlparse(resp["Location"]).query)
+    assert query["client_id"] == ["publish-id"]
+    return query["state"][0]
+
+
+def test_edit_permission_login_keeps_site_login(world, login, respx_mock, settings):
+    settings.OAUTH_PUBLISH_CLIENT_ID, settings.OAUTH_PUBLISH_CLIENT_SECRET = "publish-id", "publish-secret"
+    coord = world["coord"]
+    client = login(coord)
+    session_before = client.session.session_key
+    next_url = reverse("wikisync:review", args=[world["dhaka_event"].slug]) + "?kind=notes"
+    state = _start_connect(client, next_url)
+    respx_mock.post("https://bd.wikimedia.org/w/rest.php/oauth2/access_token").respond(200, json={"access_token": "AT2", "expires_in": 14400})
+    respx_mock.get(API).respond(200, json={"query": {"userinfo": {"id": 1, "name": coord.username}}})
+    resp = client.get(reverse("wikisync:callback"), {"state": state, "code": "abc"})
+    assert resp.status_code == 302 and resp["Location"] == next_url
+    session = client.session
+    assert session.session_key == session_before
+    assert session["_auth_user_id"] == str(coord.pk)
+    assert session[SESSION_KEY]["access_token"] == "AT2"
+
+
+def test_edit_permission_for_another_wiki_account_is_refused(world, login, respx_mock, settings):
+    settings.OAUTH_PUBLISH_CLIENT_ID, settings.OAUTH_PUBLISH_CLIENT_SECRET = "publish-id", "publish-secret"
+    coord = world["coord"]
+    client = login(coord)
+    state = _start_connect(client, "/")
+    respx_mock.post("https://bd.wikimedia.org/w/rest.php/oauth2/access_token").respond(200, json={"access_token": "AT3", "expires_in": 14400})
+    respx_mock.get(API).respond(200, json={"query": {"userinfo": {"id": 2, "name": "Someone Else"}}})
+    client.get(reverse("wikisync:callback"), {"state": state, "code": "abc"})
+    session = client.session
+    assert session["_auth_user_id"] == str(coord.pk)
+    assert SESSION_KEY not in session
+
+
+def test_expired_edit_token_returns_to_same_review(world, login, respx_mock, settings):
+    settings.OAUTH_PUBLISH_CLIENT_ID = "publish-id"
+    respx_mock.get(API).mock(side_effect=_missing_page)
+    client = login(world["coord"])
+    url = reverse("wikisync:review", args=[world["dhaka_event"].slug])
+    resp = client.post(url, {"action": "publish", "kind": "create", "reviewed": "1"})
+    assert resp.status_code == 302
+    assert resp["Location"].startswith(reverse("wikisync:connect"))
+    assert "kind%3Dcreate" in resp["Location"]
