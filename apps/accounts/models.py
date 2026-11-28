@@ -33,6 +33,14 @@ class User(AbstractUser):
     phone_verified_at = models.DateTimeField(null=True, blank=True)
     photo_consent = models.CharField(max_length=8, choices=PhotoConsent.choices, blank=True)
 
+    # Profile photo: a file on Wikimedia Commons, shown from a small Commons thumbnail.
+    avatar_file = models.CharField("কমন্সের ছবি", max_length=255, blank=True)
+    avatar_url = models.URLField(max_length=500, blank=True)
+    avatar_ratio = models.FloatField(default=1.0)
+    avatar_x = models.PositiveSmallIntegerField(default=50)
+    avatar_y = models.PositiveSmallIntegerField(default=50)
+    avatar_zoom = models.PositiveSmallIntegerField(default=100)
+
     notify_new_email = models.BooleanField("নতুন আয়োজনের ইমেইল", default=True)
     notify_new_sms = models.BooleanField("নতুন আয়োজনের SMS", default=False)
     notify_updates_email = models.BooleanField("নিবন্ধিত আয়োজনের হালনাগাদ ইমেইলে", default=True)
@@ -71,6 +79,16 @@ class User(AbstractUser):
         if len(name) > 1 and "া" <= name[1] <= "্":
             first += name[1]
         return first.upper()
+
+    @property
+    def avatar_page(self) -> str:
+        from .commons import page_url
+
+        return page_url(self.avatar_file) if self.avatar_file else ""
+
+    def clear_avatar(self):
+        self.avatar_file = self.avatar_url = ""
+        self.avatar_ratio, self.avatar_x, self.avatar_y, self.avatar_zoom = 1.0, 50, 50, 100
 
     @property
     def contact_email(self) -> str:

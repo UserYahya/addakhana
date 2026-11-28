@@ -5,6 +5,45 @@ from apps.notify.sms import InvalidPhone, normalize_bd_phone
 from .models import User
 
 
+class AvatarForm(forms.Form):
+    source = forms.CharField(
+        required=False,
+        max_length=1000,
+        label="কমন্সের ছবির লিংক বা ফাইলের নাম",
+        help_text="কমন্সে ছবির পাতার লিংকটা কপি করে দিন, অথবা শুধু ফাইলের নাম, যেমন File:আমার ছবি.jpg",
+        widget=forms.TextInput(attrs={"inputmode": "url", "autocomplete": "off", "placeholder": "https://commons.wikimedia.org/wiki/File:…", "data-avatar-source": ""}),
+    )
+    x = forms.IntegerField(min_value=0, max_value=100, initial=50, label="ডানে-বাঁয়ে", widget=forms.NumberInput(attrs={"type": "range", "data-avatar-x": ""}))
+    y = forms.IntegerField(min_value=0, max_value=100, initial=50, label="ওপরে-নিচে", widget=forms.NumberInput(attrs={"type": "range", "data-avatar-y": ""}))
+    zoom = forms.IntegerField(min_value=100, max_value=300, initial=100, label="কাছে আনুন", widget=forms.NumberInput(attrs={"type": "range", "step": "5", "data-avatar-zoom": ""}))
+
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user = user
+        self.photo = None
+        if user is not None and not self.is_bound:
+            self.initial.update({"source": user.avatar_file, "x": user.avatar_x, "y": user.avatar_y, "zoom": user.avatar_zoom})
+
+    def clean_source(self):
+        from .commons import CommonsError, file_title, lookup
+
+        value = (self.cleaned_data.get("source") or "").strip()
+        if not value:
+            return ""
+        title = file_title(value)
+        if not title:
+            raise forms.ValidationError(CommonsError("link").message)
+        user = self.user
+        if user is not None and user.avatar_url and title == user.avatar_file:
+            self.photo = {"title": title, "thumb": user.avatar_url, "ratio": user.avatar_ratio}
+            return title
+        try:
+            self.photo = lookup(title)
+        except CommonsError as exc:
+            raise forms.ValidationError(exc.message) from None
+        return self.photo["title"]
+
+
 class ProfileForm(forms.ModelForm):
     email_override = forms.EmailField(
         required=False,

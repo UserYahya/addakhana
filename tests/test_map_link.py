@@ -144,9 +144,14 @@ def test_edit_form_keeps_the_date_and_times(world, login):
 
 
 def test_edit_without_time_change_does_not_ask_to_notify(world, login):
+    from datetime import timedelta
+
+    from django.utils import timezone as tz
+
     event = world["dhaka_event"]
-    event.start_at = event.start_at.replace(second=0)
-    event.end_at = event.end_at.replace(second=0)
+    # A fixed afternoon slot, so the test does not depend on the time of day it runs.
+    event.start_at = tz.localtime(event.start_at).replace(hour=15, minute=0, second=0, microsecond=0)
+    event.end_at = event.start_at + timedelta(hours=3)
     event.save()
     services.register(event, world["member"])
     from django.utils import timezone

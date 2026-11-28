@@ -6,7 +6,7 @@ from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.core import signing
-from django.http import Http404, HttpResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -20,7 +20,7 @@ from apps.core.models import SiteSettings
 from apps.notify.services import notify, send_otp, tool_url, verify_otp
 
 from . import wikimedia
-from .forms import DeleteAccountForm, DevLoginForm, OtpForm, ProfileForm
+from .forms import AvatarForm, DeleteAccountForm, DevLoginForm, OtpForm, ProfileForm
 from .models import User, normalize_username
 
 log = get_logger("accounts")
@@ -174,7 +174,52 @@ def _profile_form_view(request, onboarding: bool):
         messages.success(request, "সেভ হয়েছে।")
         return redirect(_safe_next(request, request.GET.get("next")) if onboarding else "accounts:profile")
     template = "accounts/onboarding.html" if onboarding else "accounts/profile.html"
-    return render(request, template, {"form": form, "site": site})
+    context = {"form": form, "site": site}
+    if not onboarding:
+        context["avatar_form"] = AvatarForm(user=user)
+    return render(request, template, context)
+
+
+@login_required
+@require_POST
+def avatar(request):
+    """Save, re-crop or remove the profile photo (a Wikimedia Commons file)."""
+    user = request.user
+    if request.POST.get("remove"):
+        user.clear_avatar()
+        user.save()
+        audit(user, "profile.avatar", removed=True)
+        messages.success(request, "ছবি সরানো হয়েছে।")
+        return redirect("accounts:profile")
+    form = AvatarForm(request.POST, user=user)
+    if not form.is_valid():
+        site = SiteSettings.get()
+        return render(request, "accounts/profile.html", {"form": ProfileForm(instance=user, site=site), "site": site, "avatar_form": form}, status=400)
+    if not form.cleaned_data["source"]:
+        user.clear_avatar()
+    else:
+        photo = form.photo
+        user.avatar_file, user.avatar_url, user.avatar_ratio = photo["title"], photo["thumb"], photo["ratio"]
+        user.avatar_x, user.avatar_y, user.avatar_zoom = form.cleaned_data["x"], form.cleaned_data["y"], form.cleaned_data["zoom"]
+    user.save()
+    audit(user, "profile.avatar", file=user.avatar_file)
+    messages.success(request, "ছবি সেভ হয়েছে।")
+    return redirect("accounts:profile")
+
+
+@login_required
+def avatar_preview(request):
+    """Look up a Commons file for the live preview on the profile page."""
+    from .commons import CommonsError, file_title, lookup, page_url
+
+    title = file_title(request.GET.get("source", ""))
+    if not title:
+        return JsonResponse({"ok": False, "error": CommonsError("link").message})
+    try:
+        photo = lookup(title)
+    except CommonsError as exc:
+        return JsonResponse({"ok": False, "error": exc.message})
+    return JsonResponse({"ok": True, "title": photo["title"], "thumb": photo["thumb"], "ratio": photo["ratio"], "page": page_url(photo["title"])})
 
 
 @login_required
@@ -233,6 +278,7 @@ def export_data(request):
         "email_override": user.email_override,
         "phone": user.phone,
         "photo_consent": user.photo_consent,
+        "profile_photo": {"commons_file": user.avatar_file, "x": user.avatar_x, "y": user.avatar_y, "zoom": user.avatar_zoom} if user.avatar_file else None,
         "notifications": {
             "new_email": user.notify_new_email,
             "new_sms": user.notify_new_sms,
@@ -281,6 +327,7 @@ def delete_account(request):
             user.email_override = ""
             user.phone = ""
             user.photo_consent = ""
+            user.clear_avatar()
             user.is_active = False
             user.save()
             logout(request)

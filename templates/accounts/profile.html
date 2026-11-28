@@ -5,7 +5,7 @@
 <div class="ak-stack">
   <h1 class="ak-h1 ak-h1--rule">আমার প্রোফাইল</h1>
   <div class="ak-card ak-row ak-row--between">
-    <div class="ak-person"><span class="ak-avatar ak-avatar--brand">{{ user.initials }}</span>
+    <div class="ak-person">{% avatar user brand=True %}
       <span class="ak-stack" style="gap:0"><span class="ak-person__name">{{ user.name }}</span><span class="ak-person__user">User:{{ user.username }}</span></span></div>
     <span class="ak-small ak-muted">উইকি ইমেইল: {{ user.wiki_email|default:"নেই" }}{% if user.email_override %} · অন্য ঠিকানা: {{ user.email_override }} {% if user.email_override_verified %}<span class="ak-chip ak-chip--ok">নিশ্চিত</span>{% else %}<span class="ak-chip ak-chip--warn">নিশ্চিত করা বাকি</span>{% endif %}{% endif %}</span>
   </div>
@@ -15,6 +15,44 @@
     {% if site.feature_phone and user.phone and not user.phone_verified_at and site.feature_phone_otp %}<p class="ak-p ak-small"><a href="{% url 'accounts:verify_phone' %}">মোবাইল নম্বর নিশ্চিত করুন</a></p>{% endif %}
     <div><button class="cdx-button cdx-button--action-progressive cdx-button--weight-primary" type="submit">সেভ করুন</button></div>
   </form>
+  <section class="ak-card ak-stack" id="photo" aria-labelledby="photo-title">
+    <div class="ak-stack ak-stack--sm">
+      <h2 class="ak-h3" id="photo-title">প্রোফাইলের ছবি</h2>
+      <p class="ak-p ak-small ak-muted">উইকিমিডিয়া কমন্সে থাকা আপনার নিজের একটা ছবি বেছে নিন। ছবিটা কমন্সেই থাকবে; আড্ডাখানা শুধু ছোট আকারের একটা কপি দেখাবে, তাই পাতা ধীর হবে না। আপনার সম্প্রদায়ের সদস্য আর সমন্বয়কেরা ছবিটা দেখতে পাবেন।</p>
+    </div>
+    {% with f=avatar_form %}
+    <form method="post" action="{% url 'accounts:avatar' %}" class="ak-form" data-avatar-editor data-preview-url="{% url 'accounts:avatar_preview' %}">{% csrf_token %}
+      <div class="ak-avatar-editor">
+        <div class="ak-avatar-stage" data-avatar-stage data-ratio="{{ user.avatar_ratio|stringformat:'s' }}" tabindex="0" role="img" aria-label="ছবির কোন অংশ দেখাবে। টেনে, বা তীর-চাবি দিয়ে সরান।">
+          <img data-avatar-img src="{{ user.avatar_url }}" alt="" draggable="false" referrerpolicy="no-referrer" style="{% avatar_place user %}"{% if not user.avatar_url %} hidden{% endif %}>
+          <span class="ak-avatar-stage__empty" data-avatar-empty{% if user.avatar_url %} hidden{% endif %}>{{ user.initials }}</span>
+        </div>
+        <div class="ak-stack ak-stack--sm ak-avatar-editor__hint">
+          <p class="ak-p ak-small">মুখটা গোল ঘরের মাঝখানে আনতে ছবিটা টেনে সরান, তারপর স্লাইডার দিয়ে কাছে আনুন।</p>
+          <p class="ak-p ak-xsmall ak-muted" data-avatar-credit{% if not user.avatar_file %} hidden{% endif %}>ছবি: <a data-avatar-page href="{{ user.avatar_page }}" target="_blank" rel="noopener">{{ user.avatar_file }}</a>, উইকিমিডিয়া কমন্স</p>
+        </div>
+      </div>
+      <div class="cdx-field">
+        <div class="cdx-label"><label class="cdx-label__label" for="{{ f.source.id_for_label }}"><span class="cdx-label__label__text">{{ f.source.label }}</span></label>
+          <span class="cdx-label__description">{{ f.source.help_text }}</span></div>
+        <div class="ak-row" style="flex-wrap:nowrap">
+          <div class="cdx-text-input" style="flex:1">{{ f.source|add_attrs:"cdx-text-input__input" }}</div>
+          <button class="cdx-button" type="button" data-avatar-load hidden>দেখুন</button>
+        </div>
+        <p class="ak-p ak-small ak-error" data-avatar-error role="alert"{% if not f.source.errors %} hidden{% endif %}>{% for e in f.source.errors %}{{ e }}{% endfor %}</p>
+      </div>
+      <div class="ak-ranges">
+        {% for field in f %}{% if field.name != 'source' %}
+        <label class="ak-range" for="{{ field.id_for_label }}"><span class="ak-small">{{ field.label }}</span>{{ field }}</label>
+        {% endif %}{% endfor %}
+      </div>
+      <div class="ak-row">
+        <button class="cdx-button cdx-button--action-progressive cdx-button--weight-primary" type="submit">ছবি সেভ করুন</button>
+        {% if user.avatar_file %}<button class="cdx-button cdx-button--action-destructive cdx-button--weight-quiet" type="submit" name="remove" value="1" formnovalidate>ছবি সরান</button>{% endif %}
+      </div>
+    </form>
+    {% endwith %}
+  </section>
   <section class="ak-card ak-stack ak-stack--sm">
     <h2 class="ak-h3">আমার তথ্য</h2>
     <p class="ak-p ak-small ak-muted">আড্ডাখানায় আপনার যত তথ্য আছে, সব একটা ফাইলে নামাতে পারেন, অথবা অ্যাকাউন্ট মুছে দিতে পারেন।</p>

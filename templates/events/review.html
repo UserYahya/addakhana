@@ -9,7 +9,7 @@
       <h1 class="ak-h1 ak-h1--rule">{{ event.title }}</h1>
       {% if proposer %}
       <section class="ak-card ak-card--quiet ak-row" style="gap:16px" aria-label="প্রস্তাবক">
-        <span class="ak-avatar ak-avatar--brand" style="width:44px;height:44px">{{ proposer.initials }}</span>
+        {% avatar proposer size=44 brand=True %}
         <span class="ak-stack" style="gap:0;flex:1 1 160px"><span class="ak-person__name">{{ proposer.name }}</span><span class="ak-person__user">User:{{ proposer.username }}</span></span>
         <dl style="margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,auto));gap:2px 20px;font-size:.8125rem">
           <dt class="ak-muted">বৈশ্বিক সম্পাদনা</dt><dt class="ak-muted">অ্যাকাউন্ট</dt><dt class="ak-muted">আগের প্রস্তাব</dt>

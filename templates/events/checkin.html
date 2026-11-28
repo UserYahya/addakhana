@@ -26,7 +26,7 @@
   <ul class="ak-rows ak-card ak-card--flush" id="checkin-list">
   {% for r in regs %}
     <li>
-      <div class="ak-person"><span class="ak-avatar">{{ r.user.initials }}</span>
+      <div class="ak-person">{% avatar r.user %}
         <span class="ak-stack" style="gap:2px"><span class="ak-person__name">{{ r.user.name }}</span><span class="ak-person__user">User:{{ r.user.username }}</span>
         {% if site.feature_photo_consent %}{% if r.photo_consent == 'no' %}<span class="ak-chip ak-chip--never" style="align-self:flex-start">{% icon 'cdxIconCamera' 12 %} ছবি তোলা যাবে না</span>{% elif r.photo_consent == 'ask' %}<span class="ak-chip ak-chip--warn" style="align-self:flex-start">ছবির আগে জিজ্ঞেস করুন</span>{% endif %}{% endif %}</span></div>
       <form method="post" action="{% url 'events:checkin_toggle' event.slug r.pk %}" class="ak-inline-form js-toggle">{% csrf_token %}

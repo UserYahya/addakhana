@@ -53,7 +53,7 @@
             <tbody>
             {% for m in members %}
               <tr>
-                <td><div class="ak-person"><span class="ak-avatar">{{ m.user.initials }}</span><span class="ak-stack" style="gap:0"><span class="ak-person__name">{{ m.user.name }}</span><span class="ak-person__user">User:{{ m.user.username }}{% if not m.user.has_logged_in %} · এখনো লগইন করেননি{% endif %}</span></span></div></td>
+                <td><div class="ak-person">{% avatar m.user %}<span class="ak-stack" style="gap:0"><span class="ak-person__name">{{ m.user.name }}</span><span class="ak-person__user">User:{{ m.user.username }}{% if not m.user.has_logged_in %} · এখনো লগইন করেননি{% endif %}</span></span></div></td>
                 <td>{{ m.user.global_editcount|default:"—"|bn_num }}{% if m.user.locked %} <span class="ak-chip ak-chip--never">locked</span>{% endif %}</td>
                 <td class="ak-small">{{ m.added_at|bn_date_plain }}{% if m.added_by %}<br><span class="ak-muted">{{ m.added_by.name }}</span>{% endif %}</td>
                 <td><a class="ak-small" href="{% url 'communities:member_remove' community.slug m.user.pk %}">বাদ দিন</a></td>
@@ -70,7 +70,7 @@
     <aside class="ak-layout__side ak-stack">
       <section class="ak-card ak-stack ak-stack--sm">
         <div class="ak-row ak-row--between"><h2 class="ak-h3">সমন্বয়ক</h2>{% if chief %}<a class="ak-small" href="{% url 'communities:roles' community.slug %}">পরিচালনা</a>{% endif %}</div>
-        {% for r in roles %}<div class="ak-person"><span class="ak-avatar">{{ r.user.initials }}</span><span class="ak-stack" style="gap:0"><span class="ak-person__name">{{ r.user.name }}</span><span class="ak-person__user">{{ r.get_role_display }}</span></span></div>
+        {% for r in roles %}<div class="ak-person">{% avatar r.user %}<span class="ak-stack" style="gap:0"><span class="ak-person__name">{{ r.user.name }}</span><span class="ak-person__user">{{ r.get_role_display }}</span></span></div>
         {% empty %}<p class="ak-p ak-small ak-muted">এখনো কাউকে দায়িত্ব দেওয়া হয়নি।</p>{% endfor %}
       </section>
     </aside>

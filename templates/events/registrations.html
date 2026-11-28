@@ -37,7 +37,7 @@
       <tbody>
       {% for r in regs %}
         <tr>
-          <td><div class="ak-person"><span class="ak-avatar">{{ r.user.initials }}</span><span class="ak-stack" style="gap:0"><span class="ak-person__name">{{ r.user.name }}</span><span class="ak-person__user">User:{{ r.user.username }}</span></span></div></td>
+          <td><div class="ak-person">{% avatar r.user %}<span class="ak-stack" style="gap:0"><span class="ak-person__name">{{ r.user.name }}</span><span class="ak-person__user">User:{{ r.user.username }}</span></span></div></td>
           <td><span class="ak-chip {% if r.status == 'confirmed' %}ak-chip--ok{% elif r.status == 'pending' or r.status == 'waitlisted' %}ak-chip--warn{% endif %}">{{ r.get_status_display }}</span>{% if r.attended %} <span class="ak-chip ak-chip--ok">উপস্থিত</span>{% endif %}
             {% if r.status == 'pending' and manager %}<div class="ak-row" style="margin-top:6px">
               <form method="post" action="{% url 'events:decide_registration' event.slug r.pk %}" class="ak-inline-form">{% csrf_token %}<button class="cdx-button cdx-button--action-progressive" name="decision" value="approve" type="submit">অনুমোদন</button></form>

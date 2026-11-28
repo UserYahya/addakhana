@@ -38,7 +38,7 @@
       </button>
       {% if user.is_authenticated %}
       <a href="{% url 'accounts:profile' %}" class="ak-person" aria-label="আমার প্রোফাইল">
-        <span class="ak-avatar ak-avatar--brand">{{ user.initials }}</span>
+        {% avatar user brand=True %}
       </a>
       <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}
         <button class="cdx-button cdx-button--weight-quiet" type="submit">লগআউট</button>

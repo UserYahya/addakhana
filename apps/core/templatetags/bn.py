@@ -1,4 +1,5 @@
 from django import template
+from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 
 from apps.core import bangla
@@ -76,6 +77,31 @@ def time_range(start, end):
 @register.simple_tag
 def icon(name, size=20, label=""):
     return mark_safe(render_icon(name, size=size, label=label))
+
+
+@register.simple_tag
+def avatar(user, size=None, brand=False):
+    """A round avatar: the member's Commons photo, cropped to their chosen spot, or their initials."""
+    classes = "ak-avatar" + (" ak-avatar--brand" if brand else "")
+    box = f"width:{int(size)}px;height:{int(size)}px" if size else ""
+    if getattr(user, "avatar_url", ""):
+        from apps.accounts.commons import crop_box
+
+        c = crop_box(user.avatar_ratio, user.avatar_x, user.avatar_y, user.avatar_zoom)
+        place = f"width:{c['width']:.2f}%;height:{c['height']:.2f}%;left:{c['left']:.2f}%;top:{c['top']:.2f}%"
+        return format_html(
+            '<span class="{} ak-avatar--photo" style="{}" data-initials="{}"><img src="{}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="{}"></span>',
+            classes, box, user.initials, user.avatar_url, place,
+        )
+    return format_html('<span class="{}" style="{}">{}</span>', classes, box, user.initials)
+
+
+@register.simple_tag
+def avatar_place(user):
+    from apps.accounts.commons import crop_box
+
+    c = crop_box(user.avatar_ratio, user.avatar_x, user.avatar_y, user.avatar_zoom)
+    return f"width:{c['width']:.2f}%;height:{c['height']:.2f}%;left:{c['left']:.2f}%;top:{c['top']:.2f}%"
 
 
 @register.filter
