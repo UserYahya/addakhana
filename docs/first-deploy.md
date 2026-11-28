@@ -40,6 +40,10 @@ Register **B first**, because it is reviewed by people (usually a few days). A i
 | Types of grants being requested | **User identity verification only, with access to real name and email address, no ability to read pages or act on a user's behalf** |
 | Allowed IP ranges | leave the defaults |
 
+> **Check the grant type twice.** The form also offers "User identity verification only, no ability to read pages…" without the words "real name and email address". If you pick that one, login works but members' email addresses are never sent to the tool, and the health page shows a red **লগইনে উইকি ইমেইল পড়া**. Grants can't be changed after approval: propose a new consumer (same name, version `1.1`) with the right grant, then replace `OAUTH_LOGIN_CLIENT_ID` / `OAUTH_LOGIN_CLIENT_SECRET` and restart.
+>
+> Wikimedia sends a member's email only if it is **confirmed** in their Special:Preferences.
+
 ### B. Publishing consumer
 
 | Field | Value |

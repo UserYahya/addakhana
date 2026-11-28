@@ -182,6 +182,14 @@ def health_view(request):
     fresh = bool(beat and (timezone.now() - beat.last_at).total_seconds() < 30 * 60)
     checks.append(("পটভূমির কাজ (worker)", fresh, timezone.localtime(beat.last_at).strftime("%Y-%m-%d %H:%M") if beat else "এখনো চলেনি"))
     checks.append(("উইকিমিডিয়া লগইন (OAuth)", bool(settings.OAUTH_LOGIN_CLIENT_ID), "login consumer" if settings.OAUTH_LOGIN_CLIENT_ID else "কনফিগার করা নেই"))
+    email_beat = Heartbeat.objects.filter(name="login_email").first()
+    if email_beat:
+        granted = bool(email_beat.info.get("granted"))
+        checks.append((
+            "লগইনে উইকি ইমেইল পড়া",
+            granted,
+            "অনুমতি আছে" if granted else "লগইন কনজিউমারে ইমেইলের অনুমতি নেই: নতুন কনজিউমার লাগবে (docs/first-deploy.md দেখুন)",
+        ))
     checks.append(("উইকিতে প্রকাশ (OAuth)", bool(settings.OAUTH_PUBLISH_CLIENT_ID), "publishing consumer" if settings.OAUTH_PUBLISH_CLIENT_ID else "কনফিগার করা নেই"))
 
     extra = {}

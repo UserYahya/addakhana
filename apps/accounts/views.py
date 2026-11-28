@@ -76,6 +76,16 @@ def _refuse(request, reason: str):
     return render(request, "accounts/refused.html", {"reason": reason}, status=403)
 
 
+def _record_email_grant(granted: bool):
+    """Remember whether the last login could read email, for the health page."""
+    from apps.core.models import Heartbeat
+
+    beat = Heartbeat.objects.filter(name="login_email").first()
+    if not granted and (beat is None or beat.info.get("granted", True)):
+        log.warning("The login OAuth consumer has no email grant; wiki email addresses are not being collected.")
+    Heartbeat.objects.update_or_create(name="login_email", defaults={"last_at": timezone.now(), "info": {"granted": granted}})
+
+
 def _finish_login(request, profile: dict, next_url: str):
     central_id = int(profile.get("sub") or 0) or None
     username = normalize_username(profile.get("username", ""))
@@ -95,8 +105,19 @@ def _finish_login(request, profile: dict, next_url: str):
     if user.username != username and not User.objects.filter(username=username).exclude(pk=user.pk).exists():
         user.username = username
     user.central_id = central_id
+    # The profile has an "email" key only when the login consumer was granted
+    # "access to real name and email address" (mwoauth-authonlyprivate). It is ""
+    # when the member has no confirmed email on their Wikimedia account.
+    email_granted = "email" in profile
+    _record_email_grant(email_granted)
     if profile.get("email") and profile.get("confirmed_email", True):
         user.wiki_email = profile["email"]
+    elif email_granted and not user.email_override:
+        messages.warning(
+            request,
+            "আপনার উইকিমিডিয়া অ্যাকাউন্টে কোনো নিশ্চিত করা ইমেইল নেই। "
+            "উইকির Special:Preferences-এ ইমেইল যোগ করে নিশ্চিত করুন, অথবা প্রোফাইলে অন্য একটি ঠিকানা দিন।",
+        )
     if check.exists:
         wikimedia.apply_check_to_user(user, check)
     user.save()
